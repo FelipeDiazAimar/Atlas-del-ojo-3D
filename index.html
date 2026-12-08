@@ -102,7 +102,26 @@ details li{margin:5px 0;font-size:14.5px}
 .pgw pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0}
 /* tarjeta-tooltip */
 .tip{white-space:normal;width:min(330px,calc(100% - 24px));font-weight:400;padding:0;border-radius:12px;transform:none;background:#fff8f4;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;line-height:1.45}
+.tip{position:fixed;z-index:1000}
 .tip.pin{pointer-events:auto}
+.tip .th{display:flex;gap:10px;align-items:flex-start}
+.tip .th .ico{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ff7d4f;color:#1a0d08;margin-top:1px}
+.tip .th .ico.hv{background:#5b7bff;color:#fff}
+.tip .pl{display:flex;gap:6px;align-items:flex-start}.tip .pl svg{flex:none;margin-top:2px;color:#b07a00}
+.tip .ft span{display:inline-flex;align-items:center;gap:4px}
+.tip .ft button{display:inline-flex;align-items:center;gap:5px}
+svg.i{width:1em;height:1em;flex:none;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn,.tour button,.tog .pz{display:inline-flex;align-items:center;gap:7px}
+.tog label svg.i{opacity:.85}
+.parts .ph button,.parts .row button{display:inline-flex;align-items:center;gap:4px}
+h3 svg.i{color:var(--acc);margin-right:4px}
+/* marcador 3D */
+.mk{position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform:translate(-50%,-50%)}
+.mk i{display:block;width:16px;height:16px;border-radius:50%;background:#ff7d4f;border:2px solid #fff;box-shadow:0 0 0 0 rgba(255,125,79,.7);animation:mkp 1.6s infinite}
+.mk span{position:absolute;left:14px;bottom:12px;white-space:nowrap;background:#ff7d4f;color:#1a0d08;font:700 12.5px Inter,sans-serif;padding:3px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.mk span::before{content:"";position:absolute;left:-9px;bottom:-7px;width:14px;height:2px;background:#ff7d4f;transform:rotate(-40deg)}
+@keyframes mkp{0%{box-shadow:0 0 0 0 rgba(255,125,79,.7)}70%{box-shadow:0 0 0 16px rgba(255,125,79,0)}100%{box-shadow:0 0 0 0 rgba(255,125,79,0)}}
+@media (prefers-reduced-motion:reduce){.mk i{animation:none}}
 .tip .th{background:#2a1611;color:#fff3ec;padding:9px 12px 8px}
 .tip .th b{display:block;font-family:Archivo,Inter;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
 .tip .th small{color:#e9b9a3;font-size:12px}
@@ -171,7 +190,7 @@ details .sb{margin-right:2px;flex:none}
 .lbar .srcsel{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:860px){
  .parts{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:70%}
- .tip{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto}
+ .tip{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:55svh;overflow-y:auto}
  .app{display:block;height:auto}
  .stage{position:sticky;top:0;height:46svh;z-index:5}
  .panel{border-left:0;padding:18px max(4vw,16px) 40px}
@@ -189,25 +208,26 @@ details .sb{margin-right:2px;flex:none}
  <span class="cd" id="cd"></span>
  <div class="bus" role="search"><input id="q" type="search" placeholder="Buscar en el atlas (ej. Horner, rojo cereza)  ·  tecla /" autocomplete="off" aria-label="Buscar en el atlas" aria-controls="qres"><div class="qres" id="qres" hidden></div></div>
  <span class="sp"></span>
- <button class="btn" id="bInicio">Índice</button>
- <button class="btn pri" id="bLector">Leer los resúmenes</button>
+ <button class="btn" id="bInicio" data-ic="list">Índice</button>
+ <button class="btn pri" id="bLector" data-ic="book">Leer los resúmenes</button>
 </header>
 <main class="app">
  <section class="stage" id="stage">
   <div class="load" id="load">Cargando el modelo 3D…</div>
   <div class="tog" id="tog">
-   <label><input type="checkbox" id="tCorte" checked>Corte</label>
-   <label><input type="checkbox" id="tParp" checked>Párpados</label>
-   <label><input type="checkbox" id="tMus" checked>Músculos</label>
-   <label><input type="checkbox" id="tOrb" checked>Órbita</label>
-   <label><input type="checkbox" id="tVia">Vía óptica</label>
-   <button class="pz" id="bParts" aria-expanded="false">Piezas</button>
+   <label><input type="checkbox" data-ic2="cut" id="tCorte" checked>Corte</label>
+   <label><input type="checkbox" data-ic2="lid" id="tParp" checked>Párpados</label>
+   <label><input type="checkbox" data-ic2="muscle" id="tMus" checked>Músculos</label>
+   <label><input type="checkbox" data-ic2="orbit" id="tOrb" checked>Órbita</label>
+   <label><input type="checkbox" data-ic2="route" id="tVia">Vía óptica</label>
+   <button class="pz" id="bParts" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg><span>Piezas</span></button>
   </div>
   <div class="parts" id="parts" hidden></div>
   <div class="toast" id="toast" hidden></div>
   <div class="hint" id="hint">Arrastrá para rotar, pellizcá o usá la rueda para acercar. Pasá el mouse para ver la tarjeta de cada parte; tocá para fijarla y abrir la ficha, y tocá de nuevo para ir más adentro. Con «Piezas» ocultás o aislás partes. Modelo: ojo izquierdo.</div>
   <div class="tip" id="tip" hidden></div>
-  <div class="tour"><button id="tPrev">‹ Anterior</button><button class="n" id="tNext">Recorrido ›</button></div>
+  <div class="mk" id="mk" hidden><i></i><span></span></div>
+  <div class="tour"><button id="tPrev" data-ic="chevL">Anterior</button><button class="n" id="tNext" data-ic="compass">Recorrido</button></div>
  </section>
  <aside class="panel" id="panel"></aside>
 </main>
@@ -249,6 +269,28 @@ const SRC={v:{n:"Vitellini",l:"Resumen Oftalmo · Facu Vitellini",N:117,dir:"p",
  r:{n:"Resumen de Oftalmo",l:"Resumen de Oftalmo (con preguntas de examen)",N:35,dir:"p_r",txt:"texto_r.json"},
  o:{n:"Manual CTO",l:"Manual CTO de Oftalmología (solo referencias de página)"}};
 const sb=f=>`<span class="sb ${f}">${SRC[f].n}</span>`;
+const IC={eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeOff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+ book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h8M8 11h6"/>',
+ list:'<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+ cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+ lid:'<path d="M2 13c3-5 7-7 10-7s7 2 10 7"/><path d="M2 13c3 3 7 4.5 10 4.5S19 16 22 13"/><path d="M6 8.5 4.5 6.5M12 6V3.5M18 8.5l1.5-2"/>',
+ muscle:'<path d="M4 19c5-1 7-4 8-8s3-6 8-7"/><path d="M4 19c3 1 8 0 11-3s5-6 5-12"/>',
+ orbit:'<path d="M12 3C7 3 3.5 6.5 3.5 11c0 2.6 1.3 4.4 3 5.6V20h11v-3.4c1.7-1.2 3-3 3-5.6C20.5 6.5 17 3 12 3z"/><circle cx="8.5" cy="11.5" r="2"/><circle cx="15.5" cy="11.5" r="2"/>',
+ route:'<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h7a3.5 3.5 0 0 1 0 7h-4a3.5 3.5 0 0 0 0 7h7"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',chevL:'<path d="m15 18-6-6 6-6"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+ star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+ mL:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/><path d="M12 3a6 6 0 0 0-6 6h6z" fill="currentColor" stroke="none"/>',
+ mR:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/><path d="M12 3a6 6 0 0 1 6 6h-6z" fill="currentColor" stroke="none"/>',
+ q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".8" fill="currentColor"/>',
+ layers:'<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/>'};
+const ic=(n,st)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${st?` style="${st}"`:""}>${IC[n]||""}</svg>`;
+const icSid=sid=>({parpados:"lid",lagrimal:"lid",orbita:"orbit",musculos:"muscle",viaoptica:"route",nervio:"route"})[sid]||"eye";
+document.querySelectorAll("[data-ic]").forEach(b=>{b.insertAdjacentHTML(b.id==="tNext"?"beforeend":"afterbegin",ic(b.dataset.ic))});
+document.querySelectorAll("[data-ic2]").forEach(i=>i.insertAdjacentHTML("afterend",ic(i.dataset.ic2)));
 const XT=window.EXTRA||{},PQ=window.PREGUNTAS||{},TIPS=window.TIPS||{};
 let fSrc="todas";
 function fuentesDe(id){const e=E[id];if(!e)return[];const out=[["v",e.pg]];const by={};(XT[id]||[]).forEach(x=>{(by[x.f]=by[x.f]||[]).push(...x.pg)});["c","r","o"].forEach(f=>{if(by[f])out.push([f,[Math.min(...by[f]),Math.max(...by[f])]])});return out}
@@ -276,7 +318,7 @@ function xtraHTML(id){
  const has=f=>L.some(x=>x.f===f);
  const fl=["todas","c","r","o"].filter(f=>f==="todas"||has(f));
  const vis=L.filter(x=>fSrc==="todas"||x.f===fSrc);
- return `<div id="xtra"><h3 id="xh">Lo que suman los otros resúmenes</h3>
+ return `<div id="xtra"><h3 id="xh">${ic("book")}Lo que suman los otros resúmenes</h3>
  <div class="srcf" id="srcf">${fl.map(f=>`<button data-fs="${f}" class="${fSrc===f?"on":""}">${f==="todas"?"Todos ("+L.length+")":SRC[f].n+" ("+L.filter(x=>x.f===f).length+")"}</button>`).join("")}</div>
  ${vis.map(x=>`<details class="xtra" data-k="x${L.indexOf(x)}"><summary>${sb(x.f)} ${esc(x.n)}<span class="pg">${pgTxt(x.pg)}</span></summary><ul>${x.t.map(t=>`<li>${t}</li>`).join("")}</ul><div style="margin:0 12px 12px">${x.f==="o"?`Ver en el manual CTO: ${pgTxt(x.pg)} (el manual no se reproduce acá)`:`Leer en ${SRC[x.f].n}: ${(x.pg[0]===x.pg[1]?[x.pg[0]]:[...Array(x.pg[1]-x.pg[0]+1)].map((_,k)=>x.pg[0]+k)).slice(0,8).map(p=>pgBtn(p,null,x.f)).join(" · ")}`}</div></details>`).join("")}</div>`;
 }
@@ -293,7 +335,7 @@ function ficha(id){
  <ul class="an">${e.an.map(a=>`<li>${a}</li>`).join("")}</ul>
  ${e.pa.length?`<h3>Patologías y temas de examen</h3>${e.pa.map((p,k)=>`<details data-k="pa${k}"${k===0?" open":""}><summary>${esc(p.n)}<span class="pg">${pgTxt([Math.min(...p.pg),Math.max(...p.pg)])}</span></summary><ul>${p.t.map(t=>`<li>${t}</li>`).join("")}</ul><div style="margin:0 12px 12px">Leer en el resumen: ${[...new Set(p.pg)].map(x=>pgBtn(x)).join(" · ")}</div></details>`).join("")}`:""}
  ${xtraHTML(id)}
- ${(PQ[id]||[]).length?`<h3>Preguntas de examen <span class="sb r">Resumen de Oftalmo</span></h3><p class="lead" style="font-size:13.5px;margin:0 0 6px">Pensá la respuesta y tocá para verla.</p>${PQ[id].map(([q,a],k)=>`<details class="qa" data-k="q${k}"><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join("")}`:""}
+ ${(PQ[id]||[]).length?`<h3>${ic("q")}Preguntas de examen <span class="sb r">Resumen de Oftalmo</span></h3><p class="lead" style="font-size:13.5px;margin:0 0 6px">Pensá la respuesta y tocá para verla.</p>${PQ[id].map(([q,a],k)=>`<details class="qa" data-k="q${k}"><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join("")}`:""}
  <label class="done"><input type="checkbox" id="chk"${vistos[id]?" checked":""}> Ya la repasé</label>
  <div class="nav2">
   <button class="btn pri" data-pg="${e.pg[0]}">Leer ${pgTxt(e.pg)} completas</button>
@@ -558,7 +600,7 @@ function apply(){PARTS.forEach(P=>P.objs.forEach(o=>{const g=o.userData.g;o.visi
 const vis=(k,v)=>{gOn[k]=v;$(tg[k]).checked=v;apply()};
 Object.entries(tg).forEach(([k,s])=>{$(s).onchange=ev=>vis(k,ev.target.checked)});
 const toast=$("#toast");let tT;
-function avisar(msg,conUndo){toast.innerHTML=esc(msg)+(conUndo?` <button data-pa="undo">Deshacer</button>`:"");toast.hidden=false;clearTimeout(tT);tT=setTimeout(()=>toast.hidden=true,4200)}
+function avisar(msg,conUndo){toast.innerHTML=ic("eyeOff")+esc(msg)+(conUndo?` <button data-pa="undo">${ic("undo")} Deshacer</button>`:"");toast.hidden=false;clearTimeout(tT);tT=setTimeout(()=>toast.hidden=true,4200)}
 toast.addEventListener("click",ev=>{if(ev.target.closest("[data-pa]"))accion("undo")});
 const snap=()=>{undo.push({h:new Set(hid),g:Object.assign({},gOn)});if(undo.length>60)undo.shift()};
 const gOf=label=>{const P=PARTS.get(label);return P&&P.objs.map(o=>o.userData.g).find(Boolean)};
@@ -578,11 +620,11 @@ const SORD=["orbita","parpados","lagrimal","conjuntiva","esclera","cornea","angu
 const partsEl=$("#parts");
 function renderParts(){
  if(partsEl.hidden)return;const nh=hid.size;
- let h=`<div class="ph"><b>Piezas del modelo</b><input class="pfq" type="search" placeholder="Filtrar piezas (ej. recto, vena)" value="${esc(pf)}" aria-label="Filtrar piezas"><button data-pa="all">Mostrar todo</button><button data-pa="undo">Deshacer</button><button data-pa="close">Cerrar</button></div><div class="pl2">`;
+ let h=`<div class="ph"><b>Piezas del modelo</b><input class="pfq" type="search" placeholder="Filtrar piezas (ej. recto, vena)" value="${esc(pf)}" aria-label="Filtrar piezas"><button data-pa="all">${ic("eye")}Mostrar todo</button><button data-pa="undo">${ic("undo")}Deshacer</button><button data-pa="close">${ic("x")}Cerrar</button></div><div class="pl2">`;
  SORD.forEach(sid=>{const L=labsOf(sid);if(!L.length)return;const allOn=L.every(l=>!hid.has(l));
   h+=`<div class="gh" data-gs="${sid}"><input type="checkbox" data-ps="${sid}"${allOn?" checked":""} aria-label="Mostrar ${esc(E[sid].n)}"><span style="flex:1">${esc(E[sid].n)}</span><button data-pa="soloS" data-arg="${sid}" style="all:unset;cursor:pointer;font-size:11.5px;color:#f2e6df;text-transform:none;letter-spacing:0;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:0 8px">solo</button></div>`;
-  L.forEach(l=>{const g=gOf(l),off=hid.has(l),gOff=g&&!gOn[g];h+=`<div class="row${off?" off":""}" data-sid="${sid}" data-t="${esc(norm(l+" "+E[sid].n))}"><label><input type="checkbox" data-pl="${esc(l)}"${off?"":" checked"}>${esc(l)}${gOff&&!off?` <small style="color:#bfa99f">(capa ${gName[g]} apagada)</small>`:""}</label><button data-pa="solo" data-arg="${esc(l)}">solo</button></div>`})});
- h+=`</div><div class="note">${nh?nh+" pieza"+(nh>1?"s":"")+" oculta"+(nh>1?"s":"")+". ":""}Atajos con el mouse sobre una parte: <kbd>H</kbd> ocultar · <kbd>I</kbd> aislar · <kbd>U</kbd> deshacer · <kbd>M</kbd> mostrar todo.</div>`;
+  L.forEach(l=>{const g=gOf(l),off=hid.has(l),gOff=g&&!gOn[g];h+=`<div class="row${off?" off":""}" data-sid="${sid}" data-t="${esc(norm(l+" "+E[sid].n))}"><label><input type="checkbox" data-pl="${esc(l)}"${off?"":" checked"}>${esc(l)}${gOff&&!off?` <small style="color:#bfa99f">(capa ${gName[g]} apagada)</small>`:""}</label><button data-pa="solo" data-arg="${esc(l)}" title="Ver solo esta pieza">${ic("target")}solo</button></div>`})});
+ h+=`</div><div class="note">${nh?nh+" pieza"+(nh>1?"s":"")+" oculta"+(nh>1?"s":"")+". ":""}<b>Clic derecho</b> sobre una parte la quita. Con el mouse encima: <kbd>H</kbd> ocultar · <kbd>I</kbd> aislar · <kbd>U</kbd> deshacer · <kbd>M</kbd> mostrar todo.</div>`;
  const sc=partsEl.querySelector(".pl2");const st=sc?sc.scrollTop:0;partsEl.innerHTML=h;partsEl.querySelector(".pl2").scrollTop=st;filtrarPiezas()}
 let pf="";
 function filtrarPiezas(){const n=norm(pf.trim());const vis={};partsEl.querySelectorAll(".row").forEach(r=>{const ok=!n||r.dataset.t.includes(n);r.hidden=!ok;if(ok)vis[r.dataset.sid]=1});partsEl.querySelectorAll(".gh").forEach(g=>g.hidden=!vis[g.dataset.gs])}
@@ -592,7 +634,7 @@ window.__verPieza=l=>{if(hid.has(l))mostrar([l]);const g=gOf(l);if(g&&!gOn[g])vi
  const m=P.objs.find(o=>o.isMesh);if(!m)return;const c0=m.material.emissive&&m.material.emissive.getHex();let n=0;const t=setInterval(()=>{if(m.material.emissive)m.material.emissive.setHex(n%2?0x4a1a06:0xff6a2a);if(++n>5){clearInterval(t);m.material.emissive&&m.material.emissive.setHex(0x4a1a06)}},220)};
 partsEl.addEventListener("change",ev=>{const t=ev.target;if(t.dataset.pl!==undefined){t.checked?mostrar([t.dataset.pl]):ocultar([t.dataset.pl])}else if(t.dataset.ps){const L=labsOf(t.dataset.ps);t.checked?mostrar(L):ocultar(L,`Oculta: ${E[t.dataset.ps].n}`)}});
 partsEl.addEventListener("click",ev=>{const b=ev.target.closest("[data-pa]");if(!b)return;if(b.dataset.pa==="close"){toggleParts(false);return}accion(b.dataset.pa,b.dataset.arg)});
-function toggleParts(on){partsEl.hidden=!on;$("#bParts").setAttribute("aria-expanded",on);$("#bParts").textContent=on?"Piezas ✕":"Piezas";renderParts()}
+function toggleParts(on){partsEl.hidden=!on;$("#bParts").setAttribute("aria-expanded",on);$("#bParts span").textContent=on?"Piezas ✕":"Piezas";renderParts()}
 $("#bParts").onclick=()=>toggleParts(partsEl.hidden);
 apply();
 const setCut=on=>picks.concat([]).forEach(m=>{if(m.material.userData.clip){m.material.clippingPlanes=on?[cut]:[];m.material.needsUpdate=true}});
@@ -606,7 +648,14 @@ go=id=>{const v=VIEWS[id]||VIEWS.default;const k=need[id];if(k&&!gOn[k])vis(k,tr
  if(["iris","pupila","cornea","cristalino","angulo","ciliar","retina","vasos","macula","coroides","vitreo"].includes(id)&&gOn.parp)vis("parp",false)
  if(["ciliar","cristalino","retina","vasos","macula","coroides","vitreo","angulo"].includes(id)&&gOn.mus)vis("mus",false)
  const f1=V(...v[0]),p1=V(...v[1]);if(cam.aspect<1)p1.sub(f1).multiplyScalar(1.5).add(f1);anim={t0:performance.now(),f0:ctl.target.clone(),p0:cam.position.clone(),f1,p1}};
-highlight=id=>{picks.forEach(m=>{const on=id&&m.userData.sid===id;m.material.emissive&&m.material.emissive.setHex(on?0x4a1a06:(m.userData.base||0))})};
+let hovL=null,selL=null,selSid=null,mkP=null;const mk=$("#mk");
+const TSEL=new T3.Color(0xff5a1f),THOV=new T3.Color(0x3b6dff);
+function paint(){picks.forEach(m=>{const u=m.userData,mt=m.material;if(!mt.emissive)return;let c=u.base||0,k=1,op=null;
+ if(u.label===selL){c=0xff4a10;k=1.15;op=.55}else if(u.label===hovL){c=0x2f6bff;k=1.25;op=.42}else if(selSid&&u.sid===selSid){c=0x4a1a06}
+ mt.emissive.setHex(c);mt.emissiveIntensity=k;
+ if(mt.color){if(u.c0===undefined)u.c0=mt.color.getHex();mt.color.setHex(u.c0);if(u.label===selL)mt.color.lerp(TSEL,.6);else if(u.label===hovL)mt.color.lerp(THOV,.65)}if(mt.transparent){if(u.op0===undefined)u.op0=mt.opacity;mt.opacity=op?Math.max(u.op0,op):u.op0}})}
+function marcar(p,label){mkP=p?p.clone():null;selL=label||null;mk.hidden=!p;if(p)mk.querySelector("span").textContent=label;paint()}
+highlight=id=>{selSid=id;selL=null;mkP=null;mk.hidden=true;paint()};
 /* picking */
 const ray=new T3.Raycaster(),ptr=new T3.Vector2();let last=null;
 function hits(ev){const r=renderer.domElement.getBoundingClientRect();ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
@@ -618,34 +667,37 @@ function cardHTML(u,next,pin){
  const t=TIPS[u.label]||{},e=E[u.sid];
  const src=fuentesDe(u.sid).map(([f,pg])=>`<span class="sb ${f}">${f==="o"?"CTO":SRC[f].n} ${pgTxt(pg).replace("págs. ","").replace("pág. ","p. ")}</span>`).join("");
  const nx=(XT[u.sid]||[]).length,nq=(PQ[u.sid]||[]).length;
- return `<div class="th"><b>${esc(u.label)}</b><small>${esc(e.n)} · ${esc(e.u||"")}</small></div><div class="tb">
+ return `<div class="th"><span class="ico${pin?"":" hv"}">${ic(icSid(u.sid),"width:17px;height:17px")}</span><div><b>${esc(u.label)}</b><small>${esc(e.n)} · ${esc(e.u||"")}</small></div></div><div class="tb">
  ${t.d?`<p>${t.d}</p>`:`<p>${e.cri||""}</p>`}
  ${t.k?`<ul>${t.k.map(k=>`<li>${k}</li>`).join("")}</ul>`:""}
- ${t.p?`<div class="pl"><b>Para el final:</b> ${t.p}</div>`:""}
+ ${t.p?`<div class="pl">${ic("star")}<div><b>Para el final:</b> ${t.p}</div></div>`:""}
  <div class="src">${src}</div>
  <div style="color:#7a6157;font-size:12px;margin-top:5px">Ficha: ${e.pa?e.pa.length:0} temas de Vitellini${nx?` + ${nx} de otros resúmenes`:""}${nq?` + ${nq} preguntas`:""}</div></div>
- <div class="ft">${pin?`<button data-ta="hide">Ocultar pieza</button><button data-ta="solo">Aislar</button><button data-ta="hideS">Ocultar ${esc(e.n.split(" ")[0].toLowerCase())}…</button><button class="x" data-ta="close" aria-label="Cerrar">✕</button>${next?`<span style="flex-basis:100%">Tocá de nuevo para ir más adentro: <b>${esc(next)}</b></span>`:""}`
-  :`<span>Clic: ficha completa${next?` · otra vez: <b>${esc(next)}</b>`:""}</span><span><kbd>H</kbd> ocultar <kbd>I</kbd> aislar</span>`}</div>`}
-function placeTip(ev){const r=stage.getBoundingClientRect();let x=ev.clientX-r.left+16,y=ev.clientY-r.top+16;const w=tip.offsetWidth,h=tip.offsetHeight;
- if(x+w>r.width-8)x=ev.clientX-r.left-w-16;if(y+h>r.height-8)y=Math.max(8,r.height-h-8);tip.style.left=Math.max(8,x)+"px";tip.style.top=y+"px"}
+ <div class="ft">${pin?`<button data-ta="hide">${ic("eyeOff")}Quitar</button><button data-ta="solo">${ic("target")}Aislar</button><button data-ta="hideS">${ic("layers")}Quitar ${esc(e.n.split(" ")[0].toLowerCase())}</button><button class="x" data-ta="close" aria-label="Cerrar">${ic("x")}</button>${next?`<span style="flex-basis:100%">Tocá de nuevo para ir más adentro: <b>${esc(next)}</b></span>`:""}`
+  :`<span>${ic("mL")}ficha${next?` · otra vez: <b>${esc(next)}</b>`:""}</span><span>${ic("mR")}quitar</span><span><kbd>I</kbd> aislar</span>`}</div>`}
+document.body.appendChild(tip);
+function placeTip(ev){const W=innerWidth,H=innerHeight;let x=ev.clientX+18,y=ev.clientY+18;const w=tip.offsetWidth,h=tip.offsetHeight;
+ if(x+w>W-8)x=ev.clientX-w-18;if(y+h>H-8)y=Math.max(8,H-h-8);tip.style.left=Math.max(8,x)+"px";tip.style.top=y+"px"}
 function showTip(ev,u,next,pin){tip.innerHTML=cardHTML(u,next,pin);tip.classList.toggle("pin",!!pin);tip.hidden=false;placeTip(ev)}
 function closeTip(){pinned=null;tip.hidden=true;tip.classList.remove("pin")}
 tip.addEventListener("click",ev=>{const b=ev.target.closest("[data-ta]");if(!b||!pinned)return;const a=b.dataset.ta,u=pinned;
  if(a==="close")return closeTip();
  if(a==="hide"){ocultar([u.label]);closeTip()}else if(a==="solo"){aislar([u.label],u.label);closeTip()}else if(a==="hideS"){accion("hideS",u.sid);closeTip()}});
 renderer.domElement.addEventListener("pointerdown",ev=>{down=[ev.clientX,ev.clientY]});
-renderer.domElement.addEventListener("pointerup",ev=>{if(!down||Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>6){if(pinned)closeTip();return}
- const h=hits(ev);if(!h.length){closeTip();last=null;return}let i=0;
+renderer.domElement.addEventListener("contextmenu",ev=>{ev.preventDefault();if(down&&Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>6)return;
+ const h=hits(ev);if(!h.length)return;const l=h[0].object.userData.label;ocultar([l]);if(pinned&&pinned.label===l)closeTip();if(selL===l)marcar(null);hovL=null;hov=null;tip.hidden=true;paint()});
+renderer.domElement.addEventListener("pointerup",ev=>{if(ev.button!==0)return;if(!down||Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>6){if(pinned)closeTip();return}
+ const h=hits(ev);if(!h.length){closeTip();last=null;marcar(null);return}let i=0;
  if(last&&Math.hypot(ev.clientX-last.x,ev.clientY-last.y)<14){i=(last.i+1)%h.length}
  last={x:ev.clientX,y:ev.clientY,i};const o=h[i].object.userData;ficha(o.sid);
- pinned=o;showTip(ev,o,h.length>1?h[(i+1)%h.length].object.userData.label:null,true)});
+ marcar(h[i].point,o.label);pinned=o;showTip(ev,o,h.length>1?h[(i+1)%h.length].object.userData.label:null,true)});
 renderer.domElement.addEventListener("pointermove",ev=>{if(ev.pointerType!=="mouse"||ev.buttons)return;const h=hits(ev);
- hov=h.length?h[0].object.userData:null;if(pinned)return;
+ hov=h.length?h[0].object.userData:null;const nl=hov?hov.label:null;if(nl!==hovL){hovL=nl;paint()}renderer.domElement.style.cursor=hov?"pointer":"";if(pinned)return;
  if(h.length){if(!tip.hidden&&tip.dataset.k===hov.label){placeTip(ev);return}tip.dataset.k=hov.label;showTip(ev,hov,h.length>1?h[1].object.userData.label:null,false)}else{tip.hidden=true;tip.dataset.k=""}});
-renderer.domElement.addEventListener("pointerleave",()=>{hov=null;if(!pinned)tip.hidden=true});
+renderer.domElement.addEventListener("pointerleave",()=>{hov=null;if(hovL){hovL=null;paint()}if(!pinned)tip.hidden=true});
 document.addEventListener("keydown",ev=>{if(!$("#lector").hidden||ev.ctrlKey&&ev.key!=="z"||ev.metaKey||ev.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  const k=ev.key.toLowerCase(),u=hov||pinned;
- if(k==="h"&&u){ocultar([u.label]);closeTip();tip.hidden=true}
+ if(k==="h"&&u){ocultar([u.label]);if(selL===u.label)marcar(null);closeTip();tip.hidden=true}
  else if(k==="i"&&u){aislar([u.label],u.label);closeTip()}
  else if(k==="u"||(ev.ctrlKey&&k==="z")){ev.preventDefault();accion("undo")}
  else if(k==="m")accion("all")
@@ -658,7 +710,9 @@ const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(
 new ResizeObserver(size).observe(stage);size();
 if(cam.aspect<1)cam.position.sub(ctl.target).multiplyScalar(1.5).add(ctl.target);
 const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
-renderer.setAnimationLoop(now=>{if(anim){const t=Math.min(1,(now-anim.t0)/800),e=ease(t);ctl.target.lerpVectors(anim.f0,anim.f1,e);cam.position.lerpVectors(anim.p0,anim.p1,e);if(t>=1)anim=null}ctl.update();renderer.render(scene,cam)});
+renderer.setAnimationLoop(now=>{if(anim){const t=Math.min(1,(now-anim.t0)/800),e=ease(t);ctl.target.lerpVectors(anim.f0,anim.f1,e);cam.position.lerpVectors(anim.p0,anim.p1,e);if(t>=1)anim=null}ctl.update();
+ if(mkP){const P=PARTS.get(selL);const vis0=P&&P.objs.some(o=>o.visible);const v=mkP.clone().project(cam);if(!vis0||v.z>1){mk.hidden=true}else{mk.hidden=false;mk.style.left=((v.x+1)/2*stage.clientWidth)+"px";mk.style.top=((1-v.y)/2*stage.clientHeight)+"px"}}
+ renderer.render(scene,cam)});
 $("#load").remove();
 }
 /* arranque */
