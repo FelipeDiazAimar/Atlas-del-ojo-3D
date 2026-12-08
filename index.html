@@ -192,6 +192,13 @@ body.np .panel{display:none}
 .parts .row.off label{color:#9c8a82;text-decoration:line-through}
 .parts .row button{padding:1px 8px;min-height:24px;opacity:.75}
 .parts .note{padding:6px 12px 10px;color:#bfa99f;font-size:12px;border-top:1px solid rgba(255,255,255,.1)}
+.ubar{position:absolute;left:12px;bottom:58px;z-index:3;display:flex;gap:6px}
+.ubar button{display:inline-flex;align-items:center;gap:6px;background:rgba(20,10,8,.85);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;min-height:36px;padding:0 13px;font-size:13.5px}
+.ubar button:hover:not(:disabled){border-color:#ff7d4f;color:#ffb08f}
+.ubar button:disabled{opacity:.45;cursor:default}
+.ubar b{background:#ff7d4f;color:#1a0d08;border-radius:999px;padding:0 6px;font-size:12px;min-width:18px;text-align:center}
+@media(max-width:860px){.ubar{bottom:60px}}
+.toast{max-width:min(620px,calc(100% - 24px));border-radius:14px!important;line-height:1.4}
 .toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:rgba(20,10,8,.92);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;display:flex;gap:10px;align-items:center;z-index:4}
 .toast button{background:#ff7d4f;border:0;border-radius:999px;padding:3px 10px;color:#1a0d08;font-weight:700;font-size:12.5px}
 .lbar .srcsel button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;font-size:14px;min-height:40px}
@@ -234,6 +241,7 @@ body.np .panel{display:none}
   </div>
   <div class="parts" id="parts" hidden></div>
   <div class="toast" id="toast" hidden></div>
+  <div class="ubar" id="ubar"><button id="bUndo" disabled title="Deshacer lo último que quitaste (U)"></button><button id="bAll" disabled title="Volver a mostrar todo lo que quitaste (M)"></button></div>
   <div class="hint" id="hint">Arrastrá para rotar, pellizcá o usá la rueda para acercar. Pasá el mouse para ver la tarjeta de cada parte; tocá para fijarla y abrir la ficha, y tocá de nuevo para ir más adentro. Con «Piezas» ocultás o aislás partes. Modelo: ojo izquierdo.</div>
   <div class="tip" id="tip" hidden></div>
   <div class="mk" id="mk" hidden><i></i><span></span></div>
@@ -436,9 +444,9 @@ function marcarSel(){[...$("#qres").querySelectorAll("[data-qi]")].forEach((b,i)
 function irResultado(r){
  $("#qres").hidden=true;$("#q").blur();
  if(r.lector){abrirLector(1,"v");$("#lq").value=r.lector;buscar(r.lector);return}
- if(r.part){const sid=window.__sidDe&&window.__sidDe(r.part);if(sid){ficha(sid);window.__verPieza&&window.__verPieza(r.part)}return}
+ if(r.part){const sid=window.__sidDe&&window.__sidDe(r.part);if(sid){ficha(sid);window.__verPieza&&window.__verPieza(r.part);window.__revelar&&window.__revelar([r.part],r.part)}return}
  if(r.k&&r.k[0]==="x")fSrc="todas";
- ficha(r.id);
+ ficha(r.id);window.__revelarSid&&window.__revelarSid(r.id);
  if(r.k){let el=panel.querySelector(`[data-k="${r.k}"]`);if(!el&&r.k[0]==="x"){fSrc="todas";const x=document.getElementById("xtra");if(x)x.outerHTML=xtraHTML(r.id);el=panel.querySelector(`[data-k="${r.k}"]`)}
   if(el){el.open=true;requestAnimationFrame(()=>{el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}}
 let qT2;$("#q").addEventListener("input",ev=>{clearTimeout(qT2);qT2=setTimeout(()=>buscarAtlas(ev.target.value),120)});
@@ -681,7 +689,10 @@ add(tube([V(1.3,12.4,7.2),V(1.3,10.9,8.7),V(1.3,9.8,9.6)],.22,20),{sid:"parpados
 const gOn={parp:true,mus:true,orb:true,via:false};const hid=new Set();const undo=[];
 const tg={parp:"#tParp",mus:"#tMus",orb:"#tOrb",via:"#tVia"};
 const gName={parp:"Párpados",mus:"Músculos",orb:"Órbita",via:"Vía óptica"};
-function apply(){PARTS.forEach(P=>P.objs.forEach(o=>{const g=o.userData.g;o.visible=!hid.has(P.label)&&(!g||gOn[g])}));renderParts()}
+function apply(){PARTS.forEach(P=>P.objs.forEach(o=>{const g=o.userData.g;o.visible=!hid.has(P.label)&&(!g||gOn[g])}));renderParts();ubar()}
+function ubar(){const u=$("#bUndo"),a=$("#bAll");u.disabled=!undo.length;a.disabled=!hid.size;
+ u.innerHTML=ic("undo")+"Deshacer último";a.innerHTML=ic("eye")+"Restaurar todo"+(hid.size?` <b>${hid.size}</b>`:"")}
+$("#bUndo").onclick=()=>accion("undo");$("#bAll").onclick=()=>accion("all");
 const vis=(k,v)=>{gOn[k]=v;$(tg[k]).checked=v;apply()};
 Object.entries(tg).forEach(([k,s])=>{$(s).onchange=ev=>vis(k,ev.target.checked)});
 const toast=$("#toast");let tT;
@@ -694,7 +705,7 @@ function mostrar(labels){snap();labels.forEach(l=>{hid.delete(l);const g=gOf(l);
 function aislar(labels,nombre){snap();hid.clear();PARTS.forEach(P=>{if(!labels.includes(P.label))hid.add(P.label)});labels.forEach(l=>{const g=gOf(l);if(g&&!gOn[g]){gOn[g]=true;$(tg[g]).checked=true}});apply();avisar(`Solo: ${nombre}`,1)}
 function accion(a,arg){
  if(a==="undo"){const u=undo.pop();if(!u){avisar("No hay nada para deshacer");return}hid.clear();u.h.forEach(l=>hid.add(l));Object.keys(gOn).forEach(k=>{gOn[k]=u.g[k];$(tg[k]).checked=u.g[k]});apply();toast.hidden=true}
- else if(a==="all"){snap();hid.clear();apply();avisar("Todas las piezas visibles",1)}
+ else if(a==="all"){if(!hid.size){avisar("No hay piezas quitadas");return}const n=hid.size;snap();hid.clear();apply();avisar(`Restauré ${n} pieza${n>1?"s":""}`,1)}
  else if(a==="hide")ocultar([arg]);
  else if(a==="hideS")ocultar(labsOf(arg),`Oculta: ${E[arg].n}`);
  else if(a==="solo")aislar([arg],arg);
@@ -727,7 +738,25 @@ $("#tCorte").onchange=ev=>setCut(ev.target.checked);
 const need={musculos:"mus",orbita:"orb",viaoptica:"via",parpados:"parp",lagrimal:"parp"};
 /* vistas */
 const VIEWS={default:[[0,0,-1],[36,12,26]],orbita:[[-3,0,-10],[44,32,46]],parpados:[[0,0,10],[8,5,42]],lagrimal:[[-3,3,5],[-4,16,44]],conjuntiva:[[0,0,8],[16,8,32]],esclera:[[0,0,0],[30,12,24]],cornea:[[0,0,11],[16,4,17]],angulo:[[5,0,9.5],[18,3,17]],iris:[[0,0,9.5],[7,3,27]],pupila:[[0,0,9.5],[3,1,25]],ciliar:[[4,0,8],[22,4,12]],cristalino:[[0,0,7.4],[19,3,5]],vitreo:[[0,0,-1],[30,8,10]],retina:[[-2,0,-6],[28,6,6]],vasos:[[-3,0,-9],[19,4,6]],macula:[[-1,0,-10.5],[12,2,3]],coroides:[[0,0,-4],[26,10,-4]],nervio:[[-5,0,-20],[22,16,-12]],viaoptica:[[-31,0,-45],[-6,115,40]],musculos:[[-2,2,-10],[32,34,30]]};
-let anim=null;
+let anim=null,pend=null;
+/* quita las piezas que tapan lo buscado (desde la cámara) y avisa */
+function revelar(labels,nombre){pend={labels,nombre,t:performance.now()}}
+function hacerRevelar({labels,nombre}){
+ const tgt=new Set(labels);const meshes=[];labels.forEach(l=>{const P=PARTS.get(l);if(P)P.objs.forEach(o=>{if(o.isMesh&&o.visible)meshes.push(o)})});if(!meshes.length)return;
+ const step=Math.max(1,Math.ceil(meshes.length/24));const cutOn=$("#tCorte").checked;const cnt=new Map();let n=0;const v=new T3.Vector3(),dir=new T3.Vector3();
+ const cand=picks.filter(m=>m.visible&&!tgt.has(m.userData.label));
+ for(let i=0;i<meshes.length;i+=step){const m=meshes[i];m.updateMatrixWorld();const pos=m.geometry.attributes.position,k=Math.max(1,Math.floor(pos.count/14));
+  for(let j=0;j<pos.count;j+=k){v.fromBufferAttribute(pos,j).applyMatrix4(m.matrixWorld);
+   if(cutOn&&m.userData.clip&&(m.material.clippingPlanes||[]).some(pl=>pl.distanceToPoint(v)<0))continue;
+   const d=v.distanceTo(cam.position);dir.subVectors(v,cam.position).normalize();ray.set(cam.position,dir);ray.far=d-.08;n++;
+   const seen=new Set();ray.intersectObjects(cand,false).forEach(x=>{const u=x.object.userData;if(u.soft)return;const mt=x.object.material;if(mt.transparent&&mt.opacity<.5)return;
+    if(cutOn&&u.clip&&(mt.clippingPlanes||[]).some(pl=>pl.distanceToPoint(x.point)<-0.02))return;if(!seen.has(u.label)){seen.add(u.label);cnt.set(u.label,(cnt.get(u.label)||0)+1)}})}}
+ ray.far=Infinity;if(!n)return;
+ const quitar=[...cnt.entries()].filter(([,c])=>c/n>=.25).sort((a,b)=>b[1]-a[1]).map(([l])=>l);
+ if(!quitar.length)return;snap();quitar.forEach(l=>hid.add(l));apply();
+ avisar(`Para ver ${nombre} quité: ${quitar.slice(0,4).join(", ")}${quitar.length>4?` y ${quitar.length-4} más`:""}`,1);clearTimeout(tT);tT=setTimeout(()=>toast.hidden=true,7000)}
+window.__revelar=(labels,nombre)=>revelar(labels,nombre);
+window.__revelarSid=sid=>{const L=labsOf(sid);if(L.length&&E[sid])revelar(L,E[sid].n)};
 go=id=>{const v=VIEWS[id]||VIEWS.default;const k=need[id];if(k&&!gOn[k])vis(k,true);{const L=labsOf(id).filter(l=>hid.has(l));if(L.length){L.forEach(l=>hid.delete(l));apply()}}
  if(["retina","vasos","macula","coroides","vitreo","ciliar","cristalino","angulo","nervio"].includes(id)&&!$("#tCorte").checked){$("#tCorte").checked=true;setCut(true)}
  if(["iris","pupila","cornea","cristalino","angulo","ciliar","retina","vasos","macula","coroides","vitreo"].includes(id)&&gOn.parp)vis("parp",false)
@@ -796,6 +825,7 @@ new ResizeObserver(size).observe(stage);size();
 if(cam.aspect<1)cam.position.sub(ctl.target).multiplyScalar(1.5).add(ctl.target);
 const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 renderer.setAnimationLoop(now=>{if(anim){const t=Math.min(1,(now-anim.t0)/800),e=ease(t);ctl.target.lerpVectors(anim.f0,anim.f1,e);cam.position.lerpVectors(anim.p0,anim.p1,e);if(t>=1)anim=null}ctl.update();
+ if(!anim&&pend){const p=pend;pend=null;cam.updateMatrixWorld();hacerRevelar(p)}
  if(mkP){const P=PARTS.get(selL);const vis0=P&&P.objs.some(o=>o.visible);const v=mkP.clone().project(cam);if(!vis0||v.z>1){mk.hidden=true}else{mk.hidden=false;mk.style.left=((v.x+1)/2*stage.clientWidth)+"px";mk.style.top=((1-v.y)/2*stage.clientHeight)+"px"}}
  renderer.render(scene,cam)});
 $("#load").remove();
