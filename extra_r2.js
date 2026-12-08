@@ -8,7 +8,7 @@ A("t12",{f:"r",n:"Lentes, acomodación y vicios",pg:[17,19],t:[
 "Astigmatismo: corneal lo más frecuente; bajo → astenopia, alto → baja AV. <b>Queratocono</b>: astigmatismo irregular miópico → anteojos → LC → crosslinking → anillos → queratoplastia.",
 "Presbicia: mejor visión de cerca por la mañana al inicio; necesita más luz. Cicloplejía hasta los 18–22 años. Topografía antes de cirugía.",
 "LC: complicaciones (alergia, úlceras, edema, <b>abscesos que pueden llegar a endoftalmitis</b>). Cirugía: LASIK (el más frecuente), PRK, LASEK, LIO fáquicas."]});
-A("macula",{f:"r",n:"DMRE (otro resumen)",pg:[19,20],t:[
+A("macula",{f:"r",n:"DMRE",pg:[19,20],t:[
 "Mácula lútea: solo conos, visión central y color; fóvea avascular.",
 "Principal causa de ceguera legal en &gt;65 años. FR: &gt;60, familia, tabaco, HTA, obesidad, mujeres caucásicas.",
 "<b>Drusas duras</b> &lt;64 µm, bordes netos; <b>blandas</b> &gt;125 µm, difusas y confluentes (progresan más rápido).",
@@ -17,26 +17,26 @@ A("macula",{f:"r",n:"DMRE (otro resumen)",pg:[19,20],t:[
 A("t2",{f:"r",n:"Pesquisa neonatal",pg:[20,20],t:[
 "Fondo de ojo con dilatación al nacer, 6 meses, 1 año, 3 años, 5 años (ingreso escolar) y luego cada 2 años.",
 "Alarma en el bebé: ojo rojo, buftalmos, dolor (llanto), epífora, <b>leucocoria</b>, nistagmus, estrabismo, trauma."]});
-A("angulo",{f:"r",n:"Glaucoma congénito (otro resumen)",pg:[20,20],t:[
+A("angulo",{f:"r",n:"Glaucoma congénito",pg:[20,20],t:[
 "8–15% de los niños ciegos. Llanto y no duerme, fotofobia/blefaroespasmo, buftalmos, córnea agrandada y azulada, epífora.",
 "Examen bajo anestesia general (tonometría, ecometría, gonioscopía, diámetros corneales, refracción): si la PIO está alta se opera en el mismo acto. Buscar síndrome de Peters y antecedentes familiares."]});
-A("conjuntiva",{f:"r",n:"Neonatal (otro resumen)",pg:[20,21],t:[
+A("conjuntiva",{f:"r",n:"Neonatal",pg:[20,21],t:[
 "Incidencia 2–12%. FR: infección materna, trauma obstétrico, RPM.",
 "<b>Clamidia</b> (3% de los RN; la más frecuente): Giemsa +; eritromicina 50 mg/kg/día. <b>Gonococo</b> (40% de los expuestos): Gram y agar chocolate; <b>ceftriaxona 50 mg/kg/día</b>. Herpética (~2 semanas): aciclovir. Pseudomonas: prematuros, puede cegar."]});
-A("pupila",{f:"r",n:"Leucocoria y retinoblastoma (otro resumen)",pg:[21,22],t:[
+A("pupila",{f:"r",n:"Leucocoria y retinoblastoma",pg:[21,22],t:[
 "Causas en orden: catarata, opacidades vítreas, tumores, ROP, PVHP. Ecografía primero.",
 "Retinoblastoma: 1/15.000–20.000; diagnóstico a los 12 meses (bilateral) o 24 (unilateral); 75% multifocal. Eco + examen bajo anestesia + TC."]});
-A("cristalino",{f:"r",n:"Catarata pediátrica (otro resumen)",pg:[21,22],t:[
+A("cristalino",{f:"r",n:"Catarata pediátrica",pg:[21,22],t:[
 "1/250 RN; 10% de las pérdidas visuales infantiles. Unilateral: operar <b>antes de los 2 meses</b>; bilateral: entre 2–3 meses, con una semana entre ojos; LIO después del año.",
 "Laboratorio: orina, TORCH, VDRL, calcio, fósforo, ferritina. Lámpara de hendidura también a los padres."]});
-A("retina",{f:"r",n:"ROP y Coats (otro resumen)",pg:[22,25],t:[
+A("retina",{f:"r",n:"ROP y Coats",pg:[22,25],t:[
 "ROP: <b>principal causa de ceguera infantil en Argentina</b>. Vasos desde la semana 16; llegan a la ora nasal a las 36 y a la temporal a las 42 semanas. ≤1.000 g: 50% ROP y 10% ceguera.",
 "Fase activa (estadios I–III + plus) y cicatrizal (IV, V). Examen en la UTI neonatal con oftalmoscopio binocular indirecto (tropicamida + fenilefrina + ciclopentolato). Sin ROP: control a los 6 y 12 meses y luego anual.",
 "Coats: benigno, &gt;4 años, varones, unilateral 90%."]});
 A("lagrimal",{f:"r",n:"En el recién nacido",pg:[22,22],t:[
 "Obstrucción congénita en 6% de los RN: secreción mucoide, lago lagrimal, expresión positiva; empeora con los catarros. <b>Descartar glaucoma congénito</b> ante epífora.",
 "Mucocele: drenar. Dacriocistitis aguda del RN: internar y ATB EV."]});
-A("musculos",{f:"r",n:"Estrabismo, ambliopía y parálisis (otro resumen)",pg:[22,27],t:[
+A("musculos",{f:"r",n:"Estrabismo, ambliopía y parálisis",pg:[22,27],t:[
 "Ejes del estrabismo crónico: motor, sensorial y refractivo. Preguntar edad de inicio, familia, intermitente o permanente, alternante o no.",
 "Hirschberg: <b>1 mm = 7° ≈ 15 Δ</b>. Cover desde los 5–6 años.",
 "Ambliopía: la causa más frecuente son las <b>ametropías</b> (astigmatismo, hipermetropía); la miopía es la menos ambliopizante. Plasticidad hasta los 6–8 años. Oclusión 2–6 h; penalización con atropina en vacaciones.",
@@ -51,7 +51,7 @@ A("pupila",{f:"r",n:"Neuronas de la vía pupilar",pg:[29,30],t:[
 "Parasimpática: 1.ª retina → pretectal; 2.ª pretectal → <b>Edinger-Westphal bilateral</b> (explica el consensual); 3.ª E-W → ganglio ciliar (con el III; las fibras pupilares van <b>superficiales y por arriba</b>: por eso la compresión dilata la pupila); 4.ª ciliares cortos → esfínter.",
 "Simpática: hipotálamo → centro cilioespinal de <b>Budge</b> (C8–T2) → cadena cervical por el vértice pulmonar → ganglio cervical superior → carótida → V1 → nasociliar y ciliares largos → dilatador y Müller.",
 "Anisocoria fisiológica &lt;1 mm. Derivar: anisocoria, DPAR o fotomotor alterado."]});
-A("angulo",{f:"r",n:"Glaucoma (otro resumen)",pg:[30,33],t:[
+A("angulo",{f:"r",n:"Glaucoma",pg:[30,33],t:[
 "Ángulo abierto = «el ladrón silencioso de la visión»; avanzado: visión en «<b>caño de escopeta</b>». No baja la AV hasta el final; se pierde campo.",
 "FR del abierto: PIO, &gt;40 años, familia, <b>raza negra</b>, córnea fina, DBT, miopía, baja perfusión. OCT de fibras y ganglionares.",
 "Agudo: PIO &gt;30 mmHg, dolor irradiado a la frente, midriasis media arreactiva, pérdida del brillo corneal con linterna a 45°, reflejo rojo abolido. Acetazolamida VO o manitol EV + analgesia; luego iridotomía YAG, hipotensores, <b>pilocarpina</b> y cirugía. Iridotomía profiláctica en hipermétropes, ancianos, asiáticos con ángulo estrecho.",

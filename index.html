@@ -158,7 +158,16 @@ kbd{font:600 11px Inter;border:1px solid #d9c6bd;border-bottom-width:2px;border-
 .sb.r{color:#5b3aa8;border-color:#cbbcf0;background:#f5f1ff}
 .sb.o{color:#245a9e;border-color:#b5cdea;background:#eff5fd}
 details .sb{margin-right:2px;flex:none}
-.xtra summary{align-items:center}
+.xtra summary{align-items:flex-start}
+.xtra .st{display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1 1 auto;min-width:0;line-height:1.3}
+.xtra summary .pg{padding-top:2px}
+summary .pg{flex:none}
+/* ficha ocultable */
+body.np .app{grid-template-columns:minmax(0,1fr)}
+body.np .panel{display:none}
+.pbtn{position:absolute;right:12px;top:12px;z-index:3;display:inline-flex;align-items:center;gap:7px;background:rgba(20,10,8,.8);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;min-height:38px;padding:0 14px;font-size:14px}
+.pbtn:hover{border-color:#ff7d4f}
+@media(max-width:860px){body.np .stage{height:calc(100svh - 60px)}}
 .qa{border:1px dashed var(--line);border-radius:10px;margin:6px 0;background:var(--bg)}
 .qa summary::before{content:"?"}
 .qa[open] summary::before{content:"✓"}
@@ -208,6 +217,7 @@ details .sb{margin-right:2px;flex:none}
  <span class="cd" id="cd"></span>
  <div class="bus" role="search"><input id="q" type="search" placeholder="Buscar en el atlas (ej. Horner, rojo cereza)  ·  tecla /" autocomplete="off" aria-label="Buscar en el atlas" aria-controls="qres"><div class="qres" id="qres" hidden></div></div>
  <span class="sp"></span>
+ <button class="btn" id="bPanel" data-ic="side" aria-pressed="false">Ocultar ficha</button>
  <button class="btn" id="bInicio" data-ic="list">Índice</button>
  <button class="btn pri" id="bLector" data-ic="book">Leer los resúmenes</button>
 </header>
@@ -227,6 +237,7 @@ details .sb{margin-right:2px;flex:none}
   <div class="hint" id="hint">Arrastrá para rotar, pellizcá o usá la rueda para acercar. Pasá el mouse para ver la tarjeta de cada parte; tocá para fijarla y abrir la ficha, y tocá de nuevo para ir más adentro. Con «Piezas» ocultás o aislás partes. Modelo: ojo izquierdo.</div>
   <div class="tip" id="tip" hidden></div>
   <div class="mk" id="mk" hidden><i></i><span></span></div>
+  <button class="pbtn" id="bPanel2" hidden></button>
   <div class="tour"><button id="tPrev" data-ic="chevL">Anterior</button><button class="n" id="tNext" data-ic="compass">Recorrido</button></div>
  </section>
  <aside class="panel" id="panel"></aside>
@@ -286,6 +297,7 @@ const IC={eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circ
  mL:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/><path d="M12 3a6 6 0 0 0-6 6h6z" fill="currentColor" stroke="none"/>',
  mR:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/><path d="M12 3a6 6 0 0 1 6 6h-6z" fill="currentColor" stroke="none"/>',
  q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17" r=".8" fill="currentColor"/>',
+ side:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
  layers:'<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/>'};
 const ic=(n,st)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${st?` style="${st}"`:""}>${IC[n]||""}</svg>`;
 const icSid=sid=>({parpados:"lid",lagrimal:"lid",orbita:"orbit",musculos:"muscle",viaoptica:"route",nervio:"route"})[sid]||"eye";
@@ -320,7 +332,7 @@ function xtraHTML(id){
  const vis=L.filter(x=>fSrc==="todas"||x.f===fSrc);
  return `<div id="xtra"><h3 id="xh">${ic("book")}Lo que suman los otros resúmenes</h3>
  <div class="srcf" id="srcf">${fl.map(f=>`<button data-fs="${f}" class="${fSrc===f?"on":""}">${f==="todas"?"Todos ("+L.length+")":SRC[f].n+" ("+L.filter(x=>x.f===f).length+")"}</button>`).join("")}</div>
- ${vis.map(x=>`<details class="xtra" data-k="x${L.indexOf(x)}"><summary>${sb(x.f)} ${esc(x.n)}<span class="pg">${pgTxt(x.pg)}</span></summary><ul>${x.t.map(t=>`<li>${t}</li>`).join("")}</ul><div style="margin:0 12px 12px">${x.f==="o"?`Ver en el manual CTO: ${pgTxt(x.pg)} (el manual no se reproduce acá)`:`Leer en ${SRC[x.f].n}: ${(x.pg[0]===x.pg[1]?[x.pg[0]]:[...Array(x.pg[1]-x.pg[0]+1)].map((_,k)=>x.pg[0]+k)).slice(0,8).map(p=>pgBtn(p,null,x.f)).join(" · ")}`}</div></details>`).join("")}</div>`;
+ ${vis.map(x=>`<details class="xtra" data-k="x${L.indexOf(x)}"><summary><span class="st">${sb(x.f)}<span>${esc(x.n)}</span></span><span class="pg">${pgTxt(x.pg)}</span></summary><ul>${x.t.map(t=>`<li>${t}</li>`).join("")}</ul><div style="margin:0 12px 12px">${x.f==="o"?`Ver en el manual CTO: ${pgTxt(x.pg)} (el manual no se reproduce acá)`:`Leer en ${SRC[x.f].n}: ${(x.pg[0]===x.pg[1]?[x.pg[0]]:[...Array(x.pg[1]-x.pg[0]+1)].map((_,k)=>x.pg[0]+k)).slice(0,8).map(p=>pgBtn(p,null,x.f)).join(" · ")}`}</div></details>`).join("")}</div>`;
 }
 function ficha(id){
  const e=E[id];if(!e)return inicio();
@@ -345,7 +357,8 @@ function ficha(id){
  $("#chk").onchange=ev=>{if(ev.target.checked)vistos[id]=1;else delete vistos[id];saveV()};
  $("#volver").onclick=()=>{inicio();go("default")};
  panel.scrollTop=0;
- if(window.innerWidth<=860){const st=document.getElementById("stage");window.scrollTo({top:Math.max(0,panel.offsetTop-st.offsetHeight),behavior:"smooth"})}
+ if(document.body.classList.contains("np")){$("#bPanel2").innerHTML=ic("side")+"Ficha: "+esc(e.n)}
+ else if(window.innerWidth<=860){const st=document.getElementById("stage");window.scrollTo({top:Math.max(0,panel.offsetTop-st.offsetHeight),behavior:"smooth"})}
  highlight(id);go(id);
  try{history.replaceState(null,"","#e-"+id)}catch(e){}
 }
@@ -354,7 +367,12 @@ document.addEventListener("click",ev=>{
  const pg=ev.target.closest("[data-pg]");if(pg){abrirLector(+pg.dataset.pg,pg.dataset.src||"v");return}
  const e=ev.target.closest("[data-e]");if(e){ficha(e.dataset.e)}
 });
-$("#bInicio").onclick=()=>{inicio();go("default")};
+$("#bInicio").onclick=()=>{if(document.body.classList.contains("np"))setPanel(true);inicio();go("default")};
+function setPanel(on){document.body.classList.toggle("np",!on);$("#bPanel").lastChild.textContent=on?"Ocultar ficha":"Mostrar ficha";$("#bPanel").setAttribute("aria-pressed",!on);
+ const b2=$("#bPanel2");b2.hidden=on;b2.innerHTML=ic("side")+"Ficha"+(sel&&E[sel]?": "+esc(E[sel].n):"");try{localStorage.setItem("ojo-panel",on?"1":"0")}catch(e){}}
+$("#bPanel").onclick=()=>setPanel(document.body.classList.contains("np"));
+$("#bPanel2").onclick=()=>setPanel(true);
+try{if(localStorage.getItem("ojo-panel")==="0")setTimeout(()=>setPanel(false))}catch(e){}
 
 /* ---------- lector ---------- */
 let cur="v",verTxt=false;const textos={},built={};
@@ -467,7 +485,7 @@ const dl=new T3.DirectionalLight(0xffffff,1.05);dl.position.set(30,40,50);scene.
 const dl2=new T3.DirectionalLight(0xffc9a8,.35);dl2.position.set(-40,-10,-30);scene.add(dl2);
 const cut=new T3.Plane(new T3.Vector3(-1,0,0),0);
 const picks=[];const groups={parp:[],mus:[],orb:[],via:[]};
-function mat(o){const m=new T3.MeshPhysicalMaterial(Object.assign({roughness:.55,metalness:0,side:T3.DoubleSide,envMapIntensity:.55},o.m||{}));if(o.clip){m.clippingPlanes=[cut];m.userData.clip=1}return m}
+function mat(o){const m=new T3.MeshPhysicalMaterial(Object.assign({roughness:.55,metalness:0,side:T3.DoubleSide,envMapIntensity:.55},o.m||{}));if(o.clip){const pl=o.clip===1?cut:o.clip;m.clippingPlanes=[pl];m.userData.clip=1;m.userData.cp=pl}return m}
 const PARTS=new Map();
 function reg(label,sid,obj,g){if(g)obj.userData.g=g;let P=PARTS.get(label);if(!P){P={label,sid,objs:[]};PARTS.set(label,P)}P.objs.push(obj)}
 function add(geo,o){const m=new T3.Mesh(geo,mat(o));m.userData={sid:o.sid,label:o.label||E[o.sid].n,clip:!!o.clip,soft:!!o.soft,base:(o.m&&o.m.emissive)||0,g:o.g};if(o.pos)m.position.copy(o.pos);scene.add(m);picks.push(m);if(o.g)groups[o.g].push(m);reg(m.userData.label,o.sid,m,o.g);return m}
@@ -513,8 +531,10 @@ add(shell(11.72,.8,Math.PI),{sid:"coroides",clip:1,m:{map:TX.choroid,roughness:.
 add(shell(11.45,1.0,Math.PI),{sid:"retina",clip:1,m:{map:TX.fundus,roughness:.5,clearcoat:.35,clearcoatRoughness:.4}});
 add(shell(11.0,.92,Math.PI),{sid:"vitreo",clip:1,soft:1,m:{color:0x9fd3ff,transparent:true,opacity:.08,depthWrite:false}});
 {const g=new T3.SphereGeometry(7.8,64,24,0,Math.PI*2,0,.935);g.rotateX(Math.PI/2);add(g,{sid:"cornea",pos:V(0,0,5.6),m:{color:0xffffff,transmission:1,ior:1.376,thickness:.6,roughness:0,clearcoat:1,clearcoatRoughness:0,envMapIntensity:1.6,specularIntensity:1,attenuationColor:new T3.Color(0xe8f4ff),attenuationDistance:20}})}
-{const g=new T3.SphereGeometry(7.55,48,16,0,Math.PI*2,0,.9);g.rotateX(Math.PI/2);add(g,{sid:"angulo",label:"Cámara anterior (humor acuoso)",soft:1,pos:V(0,0,5.55),m:{color:0xd8f0f6,transparent:true,opacity:.06,depthWrite:false}})}
-{const g=new T3.TorusGeometry(6.08,.3,10,72);add(g,{sid:"angulo",label:"Ángulo: trabeculado y canal de Schlemm",pos:V(0,0,9.95),m:{color:0x7a5a48,roughness:.7}})}
+{const g=new T3.SphereGeometry(6.8,48,16,0,Math.PI*2,0,.95);g.rotateX(Math.PI/2);add(g,{sid:"angulo",label:"Cámara anterior (humor acuoso)",soft:1,pos:V(0,0,5.55),m:{color:0xd8f0f6,transparent:true,opacity:.06,depthWrite:false}})}
+add(new T3.TorusGeometry(6.08,.24,10,96),{sid:"angulo",label:"Trabeculado",pos:V(0,0,9.95),m:{color:0x8a6a52,roughness:.75}});
+add(new T3.TorusGeometry(6.5,.14,8,96),{sid:"angulo",label:"Canal de Schlemm",pos:V(0,0,10.12),m:{color:0x7a2b3a,roughness:.5}});
+add(new T3.TorusGeometry(6.36,.11,8,96),{sid:"angulo",label:"Espolón escleral",pos:V(0,0,9.7),m:{color:0xf2ece2,roughness:.6}});
 /* iris con textura */
 {const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");const gr=x.createRadialGradient(128,128,20,128,128,128);gr.addColorStop(0,"#3b2a12");gr.addColorStop(.35,"#7a5a22");gr.addColorStop(.7,"#5b7a3c");gr.addColorStop(1,"#2e3a1e");x.fillStyle=gr;x.fillRect(0,0,256,256);
  let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;x.globalAlpha=.35;for(let i=0;i<260;i++){const a=R()*Math.PI*2;x.strokeStyle=R()>.5?"#e3c27a":"#1d1408";x.lineWidth=.6+R()*1.4;x.beginPath();x.moveTo(128+Math.cos(a)*30,128+Math.sin(a)*30);x.lineTo(128+Math.cos(a+.05)*128,128+Math.sin(a+.05)*128);x.stroke()}
@@ -526,7 +546,13 @@ add(new T3.CircleGeometry(1.9,48),{sid:"pupila",label:"Pupila",pos:V(0,0,9.5),m:
  for(let i=0;i<70;i++){const a=i/70*Math.PI*2;const pm=add(new T3.SphereGeometry(1,10,8),{sid:"ciliar",label:"Procesos ciliares",pos:V(Math.cos(a)*5.95,Math.sin(a)*5.95,8.3),m:{color:0x3a160f,roughness:.5}});pm.scale.set(.45,.16,.7);pm.rotation.z=a}
  const pts=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2;pts.push(V(Math.cos(a)*5.8,Math.sin(a)*5.8,8.5),V(Math.cos(a)*4.35,Math.sin(a)*4.35,7.6+(i%2?.5:-.5)))}
  const lg=new T3.BufferGeometry().setFromPoints(pts);const ls=new T3.LineSegments(lg,new T3.LineBasicMaterial({color:0xf3ead5,transparent:true,opacity:.3}));scene.add(ls);reg("Zónula de Zinn","cristalino",ls)}
-{const g=new T3.SphereGeometry(1,48,32);const m=add(g,{sid:"cristalino",pos:V(0,0,7.35),m:{color:0xfff3d6,transmission:.92,ior:1.42,thickness:3,roughness:.08,clearcoat:.6,envMapIntensity:1.2,attenuationColor:new T3.Color(0xf5d98f),attenuationDistance:9}});m.scale.set(4.4,4.4,1.95)}
+{const L=(g,lab,sc,mo)=>{const m=add(g,{sid:"cristalino",label:lab,clip:1,pos:V(0,0,7.35),m:mo});m.scale.set(...sc);return m};
+ const hemi=front=>{const g=new T3.SphereGeometry(1,56,28,0,Math.PI*2,front?0:Math.PI/2,Math.PI/2);g.rotateX(Math.PI/2);return g};
+ L(hemi(true),"Cápsula anterior del cristalino",[4.48,4.48,2.02],{color:0xffffff,transparent:true,opacity:.28,depthWrite:false,roughness:.05,clearcoat:1,clearcoatRoughness:0});
+ L(hemi(false),"Cápsula posterior del cristalino",[4.48,4.48,2.0],{color:0xf4fbff,transparent:true,opacity:.24,depthWrite:false,roughness:.05,clearcoat:1});
+ L(new T3.SphereGeometry(1,56,32),"Corteza del cristalino",[4.3,4.3,1.88],{color:0xfff2d2,transparent:true,opacity:.42,depthWrite:false,roughness:.25,clearcoat:.4});
+ L(new T3.SphereGeometry(1,48,28),"Núcleo del cristalino",[2.7,2.7,1.18],{color:0xf0c766,transparent:true,opacity:.82,roughness:.35});
+ L(new T3.SphereGeometry(1,32,20),"Núcleo embrionario",[1.05,1.05,.5],{color:0xd99636,roughness:.4})}
 /* fondo: mácula, papila, vasos */
 const R0=11.3;const onS=(x,y,r)=>{r=r||R0;return V(x,y,-Math.sqrt(Math.max(0,r*r-x*x-y*y)))};
 {const m=add(new T3.CircleGeometry(2.4,48),{sid:"macula",label:"Mácula",clip:1,pos:onS(0,0,11.4),m:{map:TX.macula,transparent:true,depthWrite:false,roughness:.4,clearcoat:.5}});m.lookAt(0,0,0);
@@ -543,7 +569,12 @@ const papP=onS(-3.6,.2,11.38);
  arc([[1.5,3.7],[2.1,5.2],[2.6,7]],.08,0xd0262b,"Arteria de la retina");arc([[1.5,-2.9],[2.1,-4.4],[2.6,-6.3]],.08,0xd0262b,"Arteria de la retina")}
 /* nervio óptico */
 const AP=V(-8,0,-36);
-add(tube([papP,papP.clone().multiplyScalar(1.12),V(-5.3,.2,-16),V(-7,.1,-26),AP],1.5,60),{sid:"nervio",label:"Nervio óptico",m:{map:TX.nerve,roughness:.55,clearcoat:.3}});
+const NC=new T3.Plane(V(0,-1,0),.25);
+add(tube([papP,papP.clone().multiplyScalar(1.12),V(-5.3,.2,-16),V(-7,.1,-26),AP],1.5,60),{sid:"nervio",label:"Nervio óptico",clip:NC,m:{map:TX.nerve,roughness:.55,clearcoat:.3}});
+{const S=[papP.clone().multiplyScalar(1.1),V(-5.3,.2,-16),V(-7,.1,-26),AP];
+ add(tube(S,1.64,60),{sid:"nervio",label:"Piamadre",clip:NC,m:{color:0xe39a86,roughness:.5}});
+ add(tube(S,1.86,60),{sid:"nervio",label:"Aracnoides y espacio subaracnoideo",clip:NC,m:{color:0xcfd8ec,transparent:true,opacity:.45,depthWrite:false,roughness:.4}});
+ add(tube(S,2.08,60),{sid:"nervio",label:"Duramadre (vaina del nervio)",clip:NC,m:{color:0xece3d3,roughness:.7}})}
 /* párpados */
 function lid(up){const P=[],I=[],nx=40,ny=14;const mU=x=>3.4*(1-(x/12.6)**2)-.2,mL=x=>-(2.9*(1-(x/12.6)**2)-.2);
  for(let i=0;i<=nx;i++){const x=-12.4+24.8*i/nx;const top=Math.sqrt(Math.max(0,12.9**2-x*x));for(let j=0;j<=ny;j++){const t=j/ny;const y=up?mU(x)+Math.min(top-mU(x),6.5*(1-(x/13)**2)+.6)*t:mL(x)-Math.min(top+mL(x),5*(1-(x/13)**2)+.5)*t;const z=Math.sqrt(Math.max(0,14.2**2-x*x-y*y))-.4;P.push(x,y,z)}}
@@ -551,13 +582,23 @@ function lid(up){const P=[],I=[],nx=40,ny=14;const mU=x=>3.4*(1-(x/12.6)**2)-.2,
  const g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
  const uvs=[];for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++)uvs.push(i/nx,j/ny);g.setAttribute("uv",new T3.Float32BufferAttribute(uvs,2));
  add(g,{sid:"parpados",label:up?"Párpado superior":"Párpado inferior",g:"parp",m:{map:TX.skin,roughness:.62,side:T3.FrontSide,sheen:.6,sheenColor:new T3.Color(0xffd2bf)}});
- add(g,{sid:"parpados",label:"Conjuntiva tarsal",g:"parp",m:{color:0xc8645d,roughness:.3,clearcoat:.8,side:T3.BackSide}});
  const mg=[];for(let i=0;i<=nx;i++){const x=-12.4+24.8*i/nx;const y=up?mU(x):mL(x);mg.push(V(x,y,Math.sqrt(14.2**2-x*x-y*y)-.6))}add(new T3.TubeGeometry(new T3.CatmullRomCurve3(mg),60,.35,8,false),{sid:"parpados",label:"Borde libre palpebral",g:"parp",m:{color:0xb8796a,roughness:.4,clearcoat:.6}});
  const L=[];for(let i=1;i<nx;i++){const x=-12.4+24.8*i/nx;const y=up?mU(x):mL(x);const z=Math.sqrt(14.2**2-x*x-y*y)-.4;L.push(V(x,y,z),V(x*1.03,y+(up?.7:-.5),z+.9),V(x*1.03,y+(up?.7:-.5),z+.9),V(x*1.05,y+(up?1.6:-1.1),z+1.2))}
  const ls=new T3.LineSegments(new T3.BufferGeometry().setFromPoints(L),new T3.LineBasicMaterial({color:0x1a0e08}));scene.add(ls);groups.parp.push(ls);reg("Pestañas","parpados",ls,"parp")}
 lid(true);lid(false);
+/* capas del párpado: orbicular, tarso con Meibomio y conjuntiva tarsal */
+TX.meibo=ctex(512,128,(x,w,h)=>{x.fillStyle="#efe2cf";x.fillRect(0,0,w,h);for(let i=0;i<28;i++){const cx=10+i*(w-20)/27;const g=x.createLinearGradient(cx-5,0,cx+5,0);g.addColorStop(0,"rgba(230,180,70,0)");g.addColorStop(.5,"rgba(230,180,70,.9)");g.addColorStop(1,"rgba(230,180,70,0)");x.fillStyle=g;x.fillRect(cx-5,4,10,h*.86);for(let k=0;k<8;k++){x.fillStyle="rgba(240,195,90,.9)";x.beginPath();x.arc(cx+(k%2?4:-4),10+k*h*.1,3,0,6.283);x.fill()}}});
+function lidLayer(up,off,tmax,xr,label,mo){const P=[],I=[],U=[],nx=36,ny=10;const mU=x=>3.4*(1-(x/12.6)**2)-.2,mL=x=>-(2.9*(1-(x/12.6)**2)-.2);
+ for(let i=0;i<=nx;i++){const x=-xr+2*xr*i/nx;const top=Math.sqrt(Math.max(0,12.9**2-x*x));for(let j=0;j<=ny;j++){const t=j/ny*tmax;const y=up?mU(x)+Math.min(top-mU(x),6.5*(1-(x/13)**2)+.6)*t:mL(x)-Math.min(top+mL(x),5*(1-(x/13)**2)+.5)*t;const z=Math.sqrt(Math.max(0,14.2**2-x*x-y*y))-.4-off;P.push(x,y,z);U.push(i/nx,j/ny)}}
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=i*(ny+1)+j,b=a+ny+1;I.push(a,b,a+1,b,b+1,a+1)}
+ const g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(P,3));g.setAttribute("uv",new T3.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+ return add(g,{sid:"parpados",label,g:"parp",m:mo})}
+[true,false].forEach(up=>{
+ lidLayer(up,.16,1,12.2,"Músculo orbicular",{color:0xb5524a,roughness:.6});
+ lidLayer(up,.32,up?.55:.4,9.6,up?"Tarso superior y glándulas de Meibomio":"Tarso inferior y glándulas de Meibomio",{map:TX.meibo,roughness:.55});
+ lidLayer(up,.46,1,12.4,"Conjuntiva tarsal",{color:0xc8645d,roughness:.3,clearcoat:.8})});
 /* aparato lagrimal */
-{const m=add(new T3.SphereGeometry(1,24,16),{sid:"lagrimal",label:"Glándula lagrimal",pos:V(10,10,5),m:{color:0xf0a7b5}});m.scale.set(4,1.5,2.4);m.rotation.z=-.6;
+{const m=add(new T3.SphereGeometry(1,24,16),{sid:"lagrimal",label:"Glándula lagrimal · porción orbitaria",pos:V(10,10,5),m:{color:0xf0a7b5}});m.scale.set(4,1.5,2.4);m.rotation.z=-.6;
  const zl=(x,y)=>Math.sqrt(14.2**2-x*x-y*y)-.4;
  add(tube([V(-11.6,.5,zl(-11.6,.5)),V(-13,1.2,7.6),V(-14.2,1.3,6.2)],.32,20),{sid:"lagrimal",label:"Canalículo superior"});
  add(tube([V(-11.6,-.3,zl(-11.6,-.3)),V(-13,-.6,7.4),V(-14.2,.2,6.2)],.32,20),{sid:"lagrimal",label:"Canalículo inferior"});
@@ -591,6 +632,50 @@ picks.filter(m=>m.userData.sid==="musculos"&&m.geometry.type==="TubeGeometry").f
  [[-23,-27],[mx(-23),mx(-27)]].forEach(([x0,x1])=>[-3,0,3].forEach(dy=>add(tube([V(x0,2.6,-69),V((x0+x1)/2+(x0>-31?6:-6),2.6+dy*1.6,-80),V(x1,3+dy,-95)],.45,30),{sid:"viaoptica",label:dy<0?"Radiaciones ópticas (asa temporal)":"Radiaciones ópticas",g:"via",m:{color:0xd9b98f}})));
  [-27,mx(-27)].forEach(x=>{const m=add(new T3.SphereGeometry(4.5,24,16,0,Math.PI*2,0,Math.PI/2),{sid:"viaoptica",label:"Corteza occipital (cisura calcarina)",pos:V(x,3,-97),g:"via",m:{color:0xc77b6a}});m.rotation.x=-Math.PI/2});
  const ghost=new T3.Mesh(new T3.SphereGeometry(12,32,20),new T3.MeshBasicMaterial({color:0xd8c8bd,wireframe:true,transparent:true,opacity:.18}));ghost.position.set(-62,0,0);scene.add(ghost);groups.via.push(ghost);reg("Contorno del otro globo","viaoptica",ghost,"via")}
+/* ---- partes y capas agregadas ---- */
+/* córnea por capas (de afuera hacia adentro) */
+[[7.72,"Epitelio corneal",0xeaf6ff,.22],[7.55,"Membrana de Bowman",0xdfeefc,.3],[7.3,"Estroma corneal",0xe9f1f4,.2],[7.06,"Membrana de Descemet",0xcfe0ff,.35],[6.95,"Endotelio corneal",0xb6cff7,.4]].forEach(([r,lab,col,op])=>{
+ const g=new T3.SphereGeometry(r,64,20,0,Math.PI*2,0,.95);g.rotateX(Math.PI/2);add(g,{sid:"cornea",label:lab,clip:1,pos:V(0,0,5.6),m:{color:col,transparent:true,opacity:op,depthWrite:false,roughness:.1,clearcoat:.6}})});
+add(new T3.TorusGeometry(6.32,.2,8,96),{sid:"cornea",label:"Limbo esclerocorneal",clip:1,pos:V(0,0,10.25),m:{color:0xc9d3dc,roughness:.5}});
+add(shell(12.45,.62,2.75),{sid:"esclera",label:"Cápsula de Tenon",clip:1,soft:1,m:{color:0xf6f1ea,transparent:true,opacity:.13,depthWrite:false}});
+/* iris por capas */
+add(new T3.RingGeometry(1.9,2.75,64),{sid:"iris",label:"Esfínter del iris",pos:V(0,0,9.5),m:{color:0x6a3a16,roughness:.6}});
+add(new T3.RingGeometry(2.75,6.05,64),{sid:"iris",label:"Dilatador y epitelio pigmentario del iris",pos:V(0,0,9.46),m:{color:0x2a140a,roughness:.7}});
+add(new T3.TorusGeometry(3.0,.08,6,120),{sid:"iris",label:"Collarete del iris",pos:V(0,0,9.6),m:{color:0xd9b36a,roughness:.5}});
+{const m=add(new T3.TorusGeometry(5.25,.7,10,72),{sid:"angulo",label:"Cámara posterior",soft:1,clip:1,pos:V(0,0,8.95),m:{color:0xd8f0f6,transparent:true,opacity:.08,depthWrite:false}});m.scale.z=.55}
+/* cuerpo ciliar, zónula, pars plana, ora serrata, EPR */
+add(new T3.TorusGeometry(7.05,.5,10,72),{sid:"ciliar",label:"Músculo ciliar",clip:1,pos:V(0,0,8.35),m:{color:0x9c3b30,roughness:.55}});
+add(shell(11.5,.78,1.0),{sid:"ciliar",label:"Pars plana",clip:1,m:{color:0x4a2219,roughness:.7}});
+add(new T3.TorusGeometry(5.1,.55,6,72),{sid:"cristalino",label:"Zónula de Zinn",pos:V(0,0,7.9),m:{color:0xf3ead5,transparent:true,opacity:0,depthWrite:false}});
+add(new T3.TorusGeometry(11.45*Math.sin(1),.13,6,140),{sid:"retina",label:"Ora serrata",clip:1,pos:V(0,0,11.45*Math.cos(1)),m:{color:0xf2c14a,roughness:.5}});
+add(shell(11.6,1.0,Math.PI),{sid:"retina",label:"Epitelio pigmentario de la retina",clip:1,m:{color:0x3b1a10,roughness:.8}});
+/* vítreo */
+add(new T3.TorusGeometry(9.3,.6,8,96),{sid:"vitreo",label:"Base del vítreo",clip:1,pos:V(0,0,6.1),m:{color:0xbfe6ff,transparent:true,opacity:.18,depthWrite:false}});
+add(tube([V(0,0,5.3),V(-1.2,.1,0),V(-2.6,.15,-6),V(-3.5,.2,-10.5)],.38,40),{sid:"vitreo",label:"Canal de Cloquet (hialoideo)",clip:1,m:{color:0xcfefff,transparent:true,opacity:.35,depthWrite:false}});
+/* nervio: lámina cribosa y vasos centrales */
+TX.crib=ctex(128,128,(x,w,h)=>{x.fillStyle="#f1e6d0";x.fillRect(0,0,w,h);x.fillStyle="#b89a78";for(let i=0;i<120;i++){const a=rnd()*6.283,r=rnd()*56;x.beginPath();x.arc(64+Math.cos(a)*r,64+Math.sin(a)*r,2+rnd()*2,0,6.283);x.fill()}});
+{const m=add(new T3.CircleGeometry(1.4,32),{sid:"nervio",label:"Lámina cribosa",pos:onS(-3.6,.2,11.95),m:{map:TX.crib,roughness:.7}});m.lookAt(0,0,0)}
+add(tube([V(-3.62,.05,-10.9),V(-4.05,.05,-12.6),V(-4.75,0,-15),V(-5.15,-.7,-17),V(-5.25,-2.6,-18.6),V(-5.4,-4.2,-20.2)],.2,50),{sid:"vasos",label:"Arteria central de la retina",m:{color:0xd0262b,roughness:.3,clearcoat:.8}});
+add(tube([V(-3.3,.1,-10.95),V(-3.7,.1,-12.7),V(-4.35,.05,-15.2),V(-4.75,-.8,-17.3),V(-4.85,-2.7,-18.9),V(-4.9,-4.4,-20.6)],.26,50),{sid:"vasos",label:"Vena central de la retina",m:{color:0x6e1230,roughness:.3,clearcoat:.8}});
+/* arterias ciliares posteriores y venas vorticosas */
+{const n=papP.clone().normalize(),u=V(0,1,0),w=new T3.Vector3().crossVectors(n,u).normalize();
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.3,d=u.clone().multiplyScalar(Math.cos(a)).add(w.clone().multiplyScalar(Math.sin(a)));
+  const S=n.clone().multiplyScalar(12.05).add(d.clone().multiplyScalar(2.3)),E=n.clone().multiplyScalar(16).add(d.clone().multiplyScalar(2.9));
+  add(tube([E,S.clone().add(n.clone().multiplyScalar(1.6)).add(d.clone().multiplyScalar(.5)),S],.12,24),{sid:"vasos",label:"Arterias ciliares posteriores cortas",m:{color:0xd0262b,roughness:.35}})}
+ [1,-1].forEach(sg=>{const S=n.clone().multiplyScalar(12).add(w.clone().multiplyScalar(4.6*sg)).normalize().multiplyScalar(12.05),E=n.clone().multiplyScalar(16.5).add(w.clone().multiplyScalar(3.4*sg));
+  add(tube([E,S.clone().multiplyScalar(1.12),S],.15,24),{sid:"vasos",label:"Arterias ciliares posteriores largas",clip:1,m:{color:0xb81f2a,roughness:.35}})});
+ [45,135,225,315].forEach(ph=>{const t=1.95,p=ph*Math.PI/180,d=V(Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p),Math.cos(t));
+  add(tube([d.clone().multiplyScalar(12.02),d.clone().multiplyScalar(13.3),d.clone().multiplyScalar(14.6).add(V(0,0,-2.2))],.28,24),{sid:"coroides",label:"Venas vorticosas",clip:1,m:{color:0x5a1530,roughness:.35}})})}
+add(tube([V(-16,-1.5,-50),V(-11,-2.4,-38),V(-9,2.6,-30),V(-5.5,3.6,-22),V(-1.5,3.8,-16),V(3,3.3,-12.2)],.32,60),{sid:"vasos",label:"Arteria oftálmica",m:{color:0xd0262b,roughness:.35,clearcoat:.6}});
+/* órbita y músculos: anillo de Zinn, elevador, Müller */
+add(new T3.TorusGeometry(2.8,.34,8,40),{sid:"musculos",label:"Anillo de Zinn",g:"mus",pos:V(-7.6,.1,-32.5),m:{color:0xe8dcc8,roughness:.6}});
+add(tube([V(-7.2,2.6,-34.5),V(-3.5,10.4,-20),V(-.5,14.5,-7),V(0,14.7,2),V(0,13.1,7.4),V(0,10.5,9.4),V(0,8.7,10.3)],.55,80),{sid:"parpados",label:"Elevador del párpado superior · III par",g:"mus",m:{color:0xb8524a,roughness:.6}});
+add(tube([V(1.3,12.4,7.2),V(1.3,10.9,8.7),V(1.3,9.8,9.6)],.22,20),{sid:"parpados",label:"Músculo de Müller (simpático)",g:"parp",m:{color:0xd98a7e,roughness:.5}});
+/* lagrimal y conjuntiva */
+{const zl=(x,y)=>Math.sqrt(14.2**2-x*x-y*y)-.4;
+ [[-11.6,.5],[-11.6,-.3]].forEach(([x,y])=>add(new T3.SphereGeometry(.34,14,10),{sid:"lagrimal",label:"Puntos lagrimales",pos:V(x,y,zl(x,y)+.05),m:{color:0x3a1a20,roughness:.4}}));
+ const m=add(new T3.SphereGeometry(1,20,14),{sid:"lagrimal",label:"Glándula lagrimal · porción palpebral",pos:V(8.6,7.6,8.6),m:{color:0xf3b9c4,roughness:.5}});m.scale.set(2,1,1.2);m.rotation.z=-.5;
+ const c=add(new T3.SphereGeometry(1,18,12),{sid:"conjuntiva",label:"Carúncula y pliegue semilunar",pos:V(-11.3,.1,7.4),m:{color:0xe48a8a,roughness:.35,clearcoat:.6}});c.scale.set(.9,.75,.55)}
 /* toggles */
 /* ---- piezas: ocultar / aislar / deshacer ---- */
 const gOn={parp:true,mus:true,orb:true,via:false};const hid=new Set();const undo=[];
@@ -637,11 +722,11 @@ partsEl.addEventListener("click",ev=>{const b=ev.target.closest("[data-pa]");if(
 function toggleParts(on){partsEl.hidden=!on;$("#bParts").setAttribute("aria-expanded",on);$("#bParts span").textContent=on?"Piezas ✕":"Piezas";renderParts()}
 $("#bParts").onclick=()=>toggleParts(partsEl.hidden);
 apply();
-const setCut=on=>picks.concat([]).forEach(m=>{if(m.material.userData.clip){m.material.clippingPlanes=on?[cut]:[];m.material.needsUpdate=true}});
+const setCut=on=>picks.concat([]).forEach(m=>{if(m.material.userData.clip){m.material.clippingPlanes=on?[m.material.userData.cp||cut]:[];m.material.needsUpdate=true}});
 $("#tCorte").onchange=ev=>setCut(ev.target.checked);
 const need={musculos:"mus",orbita:"orb",viaoptica:"via",parpados:"parp",lagrimal:"parp"};
 /* vistas */
-const VIEWS={default:[[0,0,-1],[36,12,26]],orbita:[[-3,0,-10],[44,32,46]],parpados:[[0,0,10],[8,5,42]],lagrimal:[[-3,3,5],[-4,16,44]],conjuntiva:[[0,0,8],[16,8,32]],esclera:[[0,0,0],[30,12,24]],cornea:[[0,0,11],[15,5,26]],angulo:[[5,0,9.5],[18,3,17]],iris:[[0,0,9.5],[7,3,27]],pupila:[[0,0,9.5],[3,1,25]],ciliar:[[4,0,8],[22,4,12]],cristalino:[[0,0,7.6],[20,6,15]],vitreo:[[0,0,-1],[30,8,10]],retina:[[-2,0,-6],[28,6,6]],vasos:[[-3,0,-9],[19,4,6]],macula:[[-1,0,-10.5],[12,2,3]],coroides:[[0,0,-4],[26,10,-4]],nervio:[[-5,0,-20],[22,16,-12]],viaoptica:[[-31,0,-45],[-6,115,40]],musculos:[[-2,2,-10],[32,34,30]]};
+const VIEWS={default:[[0,0,-1],[36,12,26]],orbita:[[-3,0,-10],[44,32,46]],parpados:[[0,0,10],[8,5,42]],lagrimal:[[-3,3,5],[-4,16,44]],conjuntiva:[[0,0,8],[16,8,32]],esclera:[[0,0,0],[30,12,24]],cornea:[[0,0,11],[16,4,17]],angulo:[[5,0,9.5],[18,3,17]],iris:[[0,0,9.5],[7,3,27]],pupila:[[0,0,9.5],[3,1,25]],ciliar:[[4,0,8],[22,4,12]],cristalino:[[0,0,7.4],[19,3,5]],vitreo:[[0,0,-1],[30,8,10]],retina:[[-2,0,-6],[28,6,6]],vasos:[[-3,0,-9],[19,4,6]],macula:[[-1,0,-10.5],[12,2,3]],coroides:[[0,0,-4],[26,10,-4]],nervio:[[-5,0,-20],[22,16,-12]],viaoptica:[[-31,0,-45],[-6,115,40]],musculos:[[-2,2,-10],[32,34,30]]};
 let anim=null;
 go=id=>{const v=VIEWS[id]||VIEWS.default;const k=need[id];if(k&&!gOn[k])vis(k,true);{const L=labsOf(id).filter(l=>hid.has(l));if(L.length){L.forEach(l=>hid.delete(l));apply()}}
  if(["retina","vasos","macula","coroides","vitreo","ciliar","cristalino","angulo","nervio"].includes(id)&&!$("#tCorte").checked){$("#tCorte").checked=true;setCut(true)}
@@ -659,7 +744,7 @@ highlight=id=>{selSid=id;selL=null;mkP=null;mk.hidden=true;paint()};
 /* picking */
 const ray=new T3.Raycaster(),ptr=new T3.Vector2();let last=null;
 function hits(ev){const r=renderer.domElement.getBoundingClientRect();ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
- const cutOn=$("#tCorte").checked;let h=ray.intersectObjects(picks.filter(m=>m.visible),false).filter(x=>!(cutOn&&x.object.userData.clip&&x.point.x>0.02));
+ const cutOn=$("#tCorte").checked;let h=ray.intersectObjects(picks.filter(m=>m.visible),false).filter(x=>!(cutOn&&x.object.userData.clip&&(x.object.material.clippingPlanes||[]).some(pl=>pl.distanceToPoint(x.point)<-0.02)));
  const seen=new Set(),out=[];h.forEach(x=>{const k=x.object.userData.sid+"|"+x.object.userData.label;if(!seen.has(k)){seen.add(k);out.push(x)}});
  return out.filter(x=>!x.object.userData.soft).concat(out.filter(x=>x.object.userData.soft))}
 const tip=$("#tip");let down=null,pinned=null,hov=null;
@@ -672,7 +757,7 @@ function cardHTML(u,next,pin){
  ${t.k?`<ul>${t.k.map(k=>`<li>${k}</li>`).join("")}</ul>`:""}
  ${t.p?`<div class="pl">${ic("star")}<div><b>Para el final:</b> ${t.p}</div></div>`:""}
  <div class="src">${src}</div>
- <div style="color:#7a6157;font-size:12px;margin-top:5px">Ficha: ${e.pa?e.pa.length:0} temas de Vitellini${nx?` + ${nx} de otros resúmenes`:""}${nq?` + ${nq} preguntas`:""}</div></div>
+ </div>
  <div class="ft">${pin?`<button data-ta="hide">${ic("eyeOff")}Quitar</button><button data-ta="solo">${ic("target")}Aislar</button><button data-ta="hideS">${ic("layers")}Quitar ${esc(e.n.split(" ")[0].toLowerCase())}</button><button class="x" data-ta="close" aria-label="Cerrar">${ic("x")}</button>${next?`<span style="flex-basis:100%">Tocá de nuevo para ir más adentro: <b>${esc(next)}</b></span>`:""}`
   :`<span>${ic("mL")}ficha${next?` · otra vez: <b>${esc(next)}</b>`:""}</span><span>${ic("mR")}quitar</span><span><kbd>I</kbd> aislar</span>`}</div>`}
 document.body.appendChild(tip);

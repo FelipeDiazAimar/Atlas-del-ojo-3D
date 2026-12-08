@@ -81,7 +81,7 @@ A("vasos",{f:"r",n:"Retinopatía hipertensiva",pg:[15,15],t:[
 "Cruces I (ocultamiento) · II (adelgazamiento de los extremos venosos) · III (acodamiento y dilatación distal) · IV (oclusión de rama). Gunn: afinamiento de ambos extremos; Salus: cambio de trayecto en S o U.",
 "Fase exudativa: hemorragias en llama, exudados duros, edema macular, edema de papila. Alarma: algodonosos, hemorragias, edema retiniano o papilar.",
 "Complicaciones: oclusiones venosas y arteriales."]});
-A("cristalino",{f:"r",n:"Cristalino y catarata (otro resumen)",pg:[15,16],t:[
+A("cristalino",{f:"r",n:"Cristalino y catarata",pg:[15,16],t:[
 "9 mm de diámetro y 4,5 mm de espesor; cápsulas, corteza y núcleo.",
 "Catarata: principal causa de <b>ceguera reversible</b>. Congénita: leucocoria, nistagmus (si no se opera antes de los 3 meses), estrabismo convergente; diferencial con retinoblastoma, ROP, toxocariasis, PVHP, Coats.",
 "Adquiridas: senil (mayoría &gt;65), traumática (zónula débil), diabética, corticoides (subcapsular posterior en asmáticos).",

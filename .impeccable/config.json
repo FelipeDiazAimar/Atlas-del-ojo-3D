@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "C:/Users/Asus/AppData/Local/Temp/claude/s/483147947118/scratchpad/site/index.html"
+        ],
+        "createdAt": "2026-12-08T19:53:28.936Z",
+        "reason": "Intentional: the pulsing dot is the 3D locator marker the user asked for ('que el hover y el click señale cosas'), not a status indicator; it respects prefers-reduced-motion"
+      }
+    ]
+  }
+}
