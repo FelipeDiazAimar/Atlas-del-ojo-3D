@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas del ojo 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: estudio para el final, cálido y preciso
+   IDEA un fondo de ojo / lámpara de hendidura: el modelo flota en la oscuridad del consultorio, el texto es la ficha clínica
+   PICTURE el ojo en 3D con corte sagital, órbita, músculos y vía óptica, todo clickeable
+   COLOUR escena casi negra cálida, retina naranja fundus, mácula amarilla, azul cobalto (fluoresceína) para enlaces
+   TYPE Archivo 800 + Inter
+   LAYOUT laptop: escena a la izquierda, ficha a la derecha (440px); teléfono: escena fija arriba (46svh), ficha debajo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100e);--ink:light-dark(#1d1411,#f4ece7);--mute:light-dark(#6b5a53,#b9a79f);--line:light-dark(#eadfd8,#3a2b26);--soft:light-dark(#fbf3ee,#211816);--acc:light-dark(#c9441b,#ff7d4f);--mac:light-dark(#b98300,#f2c14a);--cob:light-dark(#2342b8,#93abff);--warn:light-dark(#8a2b0f,#ffb08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--cob)}
+b{font-weight:600}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(2.2vw,16px,env(safe-area-inset-right,0px)) 10px max(2.2vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.top h1{font-size:22px;font-weight:800}
+.top .cd{color:var(--mute);font-size:14px}
+.top .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;min-height:38px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 450px;height:calc(100% - 59px)}
+.stage{position:relative;background:radial-gradient(120% 90% at 40% 45%,#3a1f17 0%,#160b08 55%,#0a0605 100%);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#e9d8cf;font-size:15px}
+.tog{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.tog label{display:flex;align-items:center;gap:6px;background:rgba(20,10,8,.72);color:#f2e6df;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 11px 5px 8px;font-size:13px;cursor:pointer;user-select:none}
+.tog input{margin:0}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:17px;height:17px;flex:none;margin:0;border-radius:50%;border:1.6px solid currentColor;background:transparent;display:inline-grid;place-content:center;cursor:pointer;opacity:.85;transition:border-color .15s,background-color .15s}
+input[type=checkbox]::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--acc);transform:scale(0);transition:transform .14s cubic-bezier(.3,1.6,.6,1)}
+input[type=checkbox]:checked{border-color:var(--acc);opacity:1}
+input[type=checkbox]:checked::before{transform:scale(1)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+.tog input[type=checkbox],.parts input[type=checkbox]{--acc:#ff7d4f}
+.hint{position:absolute;left:12px;bottom:14px;right:250px;color:#d9c6bd;font-size:13px;pointer-events:none;text-shadow:0 1px 2px #000}
+.tip{position:absolute;pointer-events:none;background:#fff6f1;color:#1d1411;font-size:13px;font-weight:600;padding:4px 9px;border-radius:6px;transform:translate(12px,-130%);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tour{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.tour button{background:rgba(20,10,8,.8);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.tour .n{background:#ff7d4f;border-color:#ff7d4f;color:#1a0d08;font-weight:700}
+.panel{overflow-y:auto;border-left:1px solid var(--line);padding:22px 24px 48px}
+.kick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.tag{font-size:12.5px;padding:3px 9px;border-radius:6px;background:var(--soft);border:1px solid var(--line);color:var(--mute)}
+.tag.d{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.panel h2{font-size:34px;font-weight:800}
+.panel h3{font-size:17px;font-weight:700;margin:22px 0 8px}
+.cri{background:color-mix(in srgb,var(--mac) 14%,var(--bg));border-left:3px solid var(--mac);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px}
+.cri b{color:var(--ink)}
+ul.an{margin:0;padding-left:18px}
+ul.an li{margin:5px 0}
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--bg)}
+details[open]{background:var(--soft)}
+summary{cursor:pointer;padding:10px 12px;font-weight:600;display:flex;gap:8px;align-items:baseline;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--acc);font-weight:800;width:12px;flex:none}
+details[open] summary::before{content:"−"}
+summary .pg{margin-left:auto;font-weight:500;font-size:12.5px;color:var(--cob);white-space:nowrap}
+details ul{margin:0 12px 12px 14px;padding-left:16px}
+details li{margin:5px 0;font-size:14.5px}
+.pgl{background:none;border:0;padding:0;color:var(--cob);text-decoration:underline;font-size:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.chip:hover,.chip.on{border-color:var(--acc);color:var(--acc)}
+.chip.ok::after{content:" ✓";color:#2f9b5a}
+.grp{font-size:13px;color:var(--mute);margin:14px 0 6px}
+.lead{font-size:16px;color:var(--mute);margin:8px 0 4px}
+.units{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.units button{all:unset;cursor:pointer;display:contents}
+.units span{padding:5px 0;border-bottom:1px solid var(--line)}
+.units .u{color:var(--acc);font-weight:700;font-family:Archivo}
+.units .p{color:var(--cob);white-space:nowrap}
+.units button:hover span{color:var(--acc)}
+.nav2{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.done{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;color:var(--mute)}
+.warn{color:var(--warn)}
+/* lector */
+.lector{position:fixed;inset:0;background:var(--bg);z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.lbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(2.2vw,16px,env(safe-area-inset-right,0px)) 10px max(2.2vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top,0px))}
+.lbar h2{font-size:20px;font-weight:800;margin-right:6px}
+.lbar input,.lbar select{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:7px 10px;min-height:40px}
+.lbar input{flex:1 1 220px}
+.lbody{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:0}
+.lside{overflow-y:auto;border-right:1px solid var(--line);padding:10px 12px;font-size:14px}
+.lside button{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 6px;border-radius:6px}
+.lside button:hover{background:var(--soft)}
+.lside .r{border-bottom:1px solid var(--line);padding:8px 6px}
+.lside .r mark{background:color-mix(in srgb,var(--mac) 45%,transparent);color:inherit}
+.lpages{overflow-y:auto;padding:16px max(2vw,16px)}
+.pgw{max-width:860px;margin:0 auto 26px}
+.pgh{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13.5px;color:var(--mute)}
+.pgh b{color:var(--ink);font-family:Archivo}
+.pgw img{display:block;width:100%;aspect-ratio:595/842;background:#fff;border:1px solid var(--line);border-radius:4px}
+.pgw pre{white-space:pre-wrap;font:14px/1.5 Inter,sans-serif;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0}
+/* tarjeta-tooltip */
+.tip{white-space:normal;width:min(330px,calc(100% - 24px));font-weight:400;padding:0;border-radius:12px;transform:none;background:#fff8f4;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;line-height:1.45}
+.tip.pin{pointer-events:auto}
+.tip .th{background:#2a1611;color:#fff3ec;padding:9px 12px 8px}
+.tip .th b{display:block;font-family:Archivo,Inter;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.tip .th small{color:#e9b9a3;font-size:12px}
+.tip .tb{padding:9px 12px 10px}
+.tip .tb p{margin:0 0 6px}
+.tip ul{margin:0 0 6px;padding-left:16px}.tip li{margin:2px 0}
+.tip .pl{background:#fff0cf;border-left:3px solid #d49a00;padding:6px 8px;border-radius:0 6px 6px 0;margin:6px 0}
+.tip .src{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tip .ft{border-top:1px solid #f0e1d8;padding:7px 12px;color:#7a6157;font-size:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tip .ft button{border:1px solid #e3cfc4;background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;min-height:30px;color:#1d1411}
+.tip .ft button:hover{border-color:#c9441b;color:#c9441b}
+.tip .x{margin-left:auto}
+kbd{font:600 11px Inter;border:1px solid #d9c6bd;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff;color:#1d1411}
+/* buscador */
+.bus{position:relative;flex:1 1 280px;max-width:460px}
+.bus input{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 14px 8px 36px;min-height:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23998' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px 50%}
+.bus input:focus{outline:none;border-color:var(--acc)}
+.qres{position:absolute;top:calc(100% + 6px);left:0;width:min(560px,92vw);max-height:min(70vh,560px);overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);z-index:30;padding:6px}
+.qres .qg{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:8px 8px 4px}
+.qres button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 9px;font-size:14px;line-height:1.4}
+.qres button:hover,.qres button.on{background:var(--soft)}
+.qres button b{font-weight:600}
+.qres button small{display:block;color:var(--mute);font-size:12.5px}
+.qres mark{background:color-mix(in srgb,var(--mac) 45%,transparent);color:inherit;border-radius:2px}
+.qres .vacio{padding:10px;color:var(--mute);font-size:14px}
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%,30%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+.parts .pfq{flex:1 1 100%;font:inherit;font-size:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#f2e6df;border-radius:999px;padding:5px 12px;min-height:32px}
+.parts .pfq:focus{outline:none;border-color:#ff7d4f}
+/* fuentes */
+.sb{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap;line-height:1.5}
+.sb.v{color:#b5501f;border-color:#e9b9a3;background:#fff3ec}
+.sb.c{color:#1f6d52;border-color:#a9d8c4;background:#effaf5}
+.sb.r{color:#5b3aa8;border-color:#cbbcf0;background:#f5f1ff}
+.sb.o{color:#245a9e;border-color:#b5cdea;background:#eff5fd}
+details .sb{margin-right:2px;flex:none}
+.xtra summary{align-items:center}
+.qa{border:1px dashed var(--line);border-radius:10px;margin:6px 0;background:var(--bg)}
+.qa summary::before{content:"?"}
+.qa[open] summary::before{content:"✓"}
+.qa div{padding:0 12px 10px 32px;color:var(--acc);font-weight:600}
+.srcf{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.srcf button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 11px;font-size:13px;min-height:32px}
+.srcf button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* piezas */
+.tog .pz{background:#ff7d4f;color:#1a0d08;border:0;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.parts{position:absolute;left:12px;top:52px;width:330px;max-height:calc(100% - 120px);display:flex;flex-direction:column;background:rgba(22,12,9,.92);color:#f2e6df;border:1px solid rgba(255,255,255,.14);border-radius:12px;font-size:13px;backdrop-filter:blur(6px);z-index:3}
+.parts .ph{padding:10px 12px 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid rgba(255,255,255,.1)}
+.parts .ph b{font-family:Archivo;font-size:15px;flex:1 1 100%}
+.parts .ph button,.parts .row button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#f2e6df;border-radius:999px;padding:3px 10px;font-size:12.5px;min-height:28px}
+.parts .ph button:hover,.parts .row button:hover{border-color:#ff7d4f;color:#ffb08f}
+.parts .pl2{overflow-y:auto;padding:4px 8px 10px}
+.parts .gh{display:flex;align-items:center;gap:6px;margin:8px 4px 2px;color:#ffb08f;font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+
+.parts .row{display:flex;align-items:center;gap:7px;padding:3px 4px;border-radius:6px}
+.parts .row:hover{background:rgba(255,255,255,.06)}
+.parts .row label{flex:1;display:flex;gap:7px;align-items:center;cursor:pointer}
+
+.parts .row.off label{color:#9c8a82;text-decoration:line-through}
+.parts .row button{padding:1px 8px;min-height:24px;opacity:.75}
+.parts .note{padding:6px 12px 10px;color:#bfa99f;font-size:12px;border-top:1px solid rgba(255,255,255,.1)}
+.toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:rgba(20,10,8,.92);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;display:flex;gap:10px;align-items:center;z-index:4}
+.toast button{background:#ff7d4f;border:0;border-radius:999px;padding:3px 10px;color:#1a0d08;font-weight:700;font-size:12.5px}
+.lbar .srcsel button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;font-size:14px;min-height:40px}
+.lbar .srcsel button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.lbar .srcsel{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:860px){
+ .parts{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:70%}
+ .tip{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto}
+ .app{display:block;height:auto}
+ .stage{position:sticky;top:0;height:46svh;z-index:5}
+ .panel{border-left:0;padding:18px max(4vw,16px) 40px}
+ .panel h2{font-size:30px}
+ .top h1{font-size:19px}
+ .lbody{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ .lside{max-height:30svh;border-right:0;border-bottom:1px solid var(--line)}
+ .tog label{font-size:12px;padding:4px 9px 4px 7px}
+ .hint{display:none}
+}
+</style>
+
+<header class="top">
+ <h1>Atlas del ojo 3D</h1>
+ <span class="cd" id="cd"></span>
+ <div class="bus" role="search"><input id="q" type="search" placeholder="Buscar en el atlas (ej. Horner, rojo cereza)  ·  tecla /" autocomplete="off" aria-label="Buscar en el atlas" aria-controls="qres"><div class="qres" id="qres" hidden></div></div>
+ <span class="sp"></span>
+ <button class="btn" id="bInicio">Índice</button>
+ <button class="btn pri" id="bLector">Leer los resúmenes</button>
+</header>
+<main class="app">
+ <section class="stage" id="stage">
+  <div class="load" id="load">Cargando el modelo 3D…</div>
+  <div class="tog" id="tog">
+   <label><input type="checkbox" id="tCorte" checked>Corte</label>
+   <label><input type="checkbox" id="tParp" checked>Párpados</label>
+   <label><input type="checkbox" id="tMus" checked>Músculos</label>
+   <label><input type="checkbox" id="tOrb" checked>Órbita</label>
+   <label><input type="checkbox" id="tVia">Vía óptica</label>
+   <button class="pz" id="bParts" aria-expanded="false">Piezas</button>
+  </div>
+  <div class="parts" id="parts" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="hint" id="hint">Arrastrá para rotar, pellizcá o usá la rueda para acercar. Pasá el mouse para ver la tarjeta de cada parte; tocá para fijarla y abrir la ficha, y tocá de nuevo para ir más adentro. Con «Piezas» ocultás o aislás partes. Modelo: ojo izquierdo.</div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="tour"><button id="tPrev">‹ Anterior</button><button class="n" id="tNext">Recorrido ›</button></div>
+ </section>
+ <aside class="panel" id="panel"></aside>
+</main>
+
+<div class="lector" id="lector" hidden>
+ <div class="lbar">
+  <h2>Resúmenes</h2>
+  <div class="srcsel" id="lSrc"></div>
+  <select id="lUnit" aria-label="Ir a unidad"></select>
+  <input id="lq" type="search" placeholder="Buscar en los tres resúmenes (ej. rojo cereza)" autocomplete="off">
+  <button class="btn" id="lTxt">Ver texto</button>
+  <button class="btn pri" id="lClose">Cerrar</button>
+ </div>
+ <div class="lbody"><div class="lside" id="lside"></div><div class="lpages" id="lpages"></div></div>
+</div>
+
+<script charset="utf-8" src="contenido.js"></script>
+<script>window.EXTRA={};</script>
+<script charset="utf-8" src="extra_c1.js"></script><script charset="utf-8" src="extra_c2.js"></script><script charset="utf-8" src="extra_c3.js"></script><script charset="utf-8" src="extra_c4.js"></script><script charset="utf-8" src="extra_c5.js"></script>
+<script charset="utf-8" src="extra_r1.js"></script><script charset="utf-8" src="extra_r2.js"></script><script charset="utf-8" src="extra_o.js"></script>
+<script charset="utf-8" src="tips.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const E={};ESTRUCTURAS.forEach(e=>E[e.id]=e);TEMAS.forEach(t=>E[t.id]=t);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let vistos={};try{vistos=JSON.parse(localStorage.getItem("ojo-vistos")||"{}")}catch(e){}
+const saveV=()=>{try{localStorage.setItem("ojo-vistos",JSON.stringify(vistos))}catch(e){}};
+/* cuenta regresiva */
+{const f=new Date(2026,11,11),h=new Date();h.setHours(0,0,0,0);const n=Math.round((f-h)/864e5);$("#cd").textContent=n>0?`Final: vie 11/12 · faltan ${n} días`:n===0?"Final: hoy":"Final: vie 11/12";}
+const pgTxt=pg=>pg[0]===pg[1]?`pág. ${pg[0]}`:`págs. ${pg[0]}–${pg[1]}`;
+const pgBtn=(p,label,src)=>`<button class="pgl" data-pg="${p}"${src&&src!=="v"?` data-src="${src}"`:""}>${label||"pág. "+p}</button>`;
+/* fuentes: v, c y r se leen en el lector; o (manual CTO) solo se cita por página */
+const SRC={v:{n:"Vitellini",l:"Resumen Oftalmo · Facu Vitellini",N:117,dir:"p",txt:"texto.json"},
+ c:{n:"Caballero–Bustamante",l:"Caballero M. · Bustamante F. · Oftalmo",N:168,dir:"p_c",txt:"texto_c.json"},
+ r:{n:"Resumen de Oftalmo",l:"Resumen de Oftalmo (con preguntas de examen)",N:35,dir:"p_r",txt:"texto_r.json"},
+ o:{n:"Manual CTO",l:"Manual CTO de Oftalmología (solo referencias de página)"}};
+const sb=f=>`<span class="sb ${f}">${SRC[f].n}</span>`;
+const XT=window.EXTRA||{},PQ=window.PREGUNTAS||{},TIPS=window.TIPS||{};
+let fSrc="todas";
+function fuentesDe(id){const e=E[id];if(!e)return[];const out=[["v",e.pg]];const by={};(XT[id]||[]).forEach(x=>{(by[x.f]=by[x.f]||[]).push(...x.pg)});["c","r","o"].forEach(f=>{if(by[f])out.push([f,[Math.min(...by[f]),Math.max(...by[f])]])});return out}
+
+/* ---------- panel ---------- */
+const panel=$("#panel");
+function grupo(t,ids){return `<div class="grp">${t}</div><div class="chips">${ids.map(i=>`<button class="chip${vistos[i]?" ok":""}" data-e="${i}">${esc(E[i].n)}</button>`).join("")}</div>`}
+function inicio(){
+ sel=null;highlight(null);
+ panel.innerHTML=`<h2>Recorré el ojo</h2>
+ <p class="lead">Tocá una parte del modelo o elegila acá. Cada ficha junta los cuatro materiales: la base es Vitellini, y debajo está lo que suman Caballero–Bustamante, el «Resumen de Oftalmo» (con sus preguntas de examen) y las páginas del manual CTO, cada uno con su página. Con <b>Piezas</b> ocultás o aislás cualquier parte del ojo; con el mouse encima de una parte ves su tarjeta.</p>
+ <div class="srcf">${["v","c","r","o"].map(f=>sb(f)).join(" ")}</div>
+ ${grupo("Órbita y anexos",["orbita","parpados","lagrimal","conjuntiva"])}
+ ${grupo("Capa externa y segmento anterior",["esclera","cornea","angulo","iris","pupila","ciliar","cristalino"])}
+ ${grupo("Segmento posterior",["vitreo","retina","vasos","macula","coroides"])}
+ ${grupo("Nervio, vía óptica y motilidad",["nervio","viaoptica","musculos"])}
+ ${grupo("Temas del programa que cruzan todo el ojo",TEMAS.map(t=>t.id))}
+ <h3>Las 21 unidades del programa</h3>
+ <div class="units">${UNIDADES.map(u=>`<button data-pg="${u.pg[0]}"><span class="u">U${u.u}</span><span>${esc(u.n)} <small style="color:var(--mute)">· ${u.d.split(" · ")[0]}</small></span><span class="p">${pgTxt(u.pg)}</span></button>`).join("")}</div>
+ <p class="lead" style="font-size:14px;margin-top:16px">Los 21 temas del programa están en el resumen de Vitellini; los otros materiales se suman dentro de cada ficha. Lo marcado <span class="warn">⚠</span> es una corrección a un error del resumen o un dato que no figura en él.</p>`;
+ try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+}
+function xtraHTML(id){
+ const L=XT[id]||[];if(!L.length)return"";
+ const has=f=>L.some(x=>x.f===f);
+ const fl=["todas","c","r","o"].filter(f=>f==="todas"||has(f));
+ const vis=L.filter(x=>fSrc==="todas"||x.f===fSrc);
+ return `<div id="xtra"><h3 id="xh">Lo que suman los otros resúmenes</h3>
+ <div class="srcf" id="srcf">${fl.map(f=>`<button data-fs="${f}" class="${fSrc===f?"on":""}">${f==="todas"?"Todos ("+L.length+")":SRC[f].n+" ("+L.filter(x=>x.f===f).length+")"}</button>`).join("")}</div>
+ ${vis.map(x=>`<details class="xtra" data-k="x${L.indexOf(x)}"><summary>${sb(x.f)} ${esc(x.n)}<span class="pg">${pgTxt(x.pg)}</span></summary><ul>${x.t.map(t=>`<li>${t}</li>`).join("")}</ul><div style="margin:0 12px 12px">${x.f==="o"?`Ver en el manual CTO: ${pgTxt(x.pg)} (el manual no se reproduce acá)`:`Leer en ${SRC[x.f].n}: ${(x.pg[0]===x.pg[1]?[x.pg[0]]:[...Array(x.pg[1]-x.pg[0]+1)].map((_,k)=>x.pg[0]+k)).slice(0,8).map(p=>pgBtn(p,null,x.f)).join(" · ")}`}</div></details>`).join("")}</div>`;
+}
+function ficha(id){
+ const e=E[id];if(!e)return inicio();
+ if(sel!==id)fSrc="todas";
+ sel=id;
+ const i=RECORRIDO.indexOf(id);
+ panel.innerHTML=`<h2>${esc(e.n)}</h2>
+ <div class="kick"><span class="tag">${esc(e.u)}</span><span class="tag d">${esc(e.d)}</span><span class="tag">${pgBtn(e.pg[0],"Resumen "+pgTxt(e.pg))}</span></div>
+ <div class="srcf" style="margin-top:-6px">${fuentesDe(id).map(([f,pg])=>f==="o"?`<span class="sb o">CTO ${pgTxt(pg)}</span>`:`<button class="pgl" style="text-decoration:none" data-pg="${pg[0]}"${f!=="v"?` data-src="${f}"`:""}><span class="sb ${f}">${SRC[f].n} · ${pgTxt(pg)}</span></button>`).join("")}</div>
+ <div class="cri"><b>En criollo.</b> ${e.cri}</div>
+ <h3>${e.pa.length?"Anatomía y fisiología":"Contenido"}</h3>
+ <ul class="an">${e.an.map(a=>`<li>${a}</li>`).join("")}</ul>
+ ${e.pa.length?`<h3>Patologías y temas de examen</h3>${e.pa.map((p,k)=>`<details data-k="pa${k}"${k===0?" open":""}><summary>${esc(p.n)}<span class="pg">${pgTxt([Math.min(...p.pg),Math.max(...p.pg)])}</span></summary><ul>${p.t.map(t=>`<li>${t}</li>`).join("")}</ul><div style="margin:0 12px 12px">Leer en el resumen: ${[...new Set(p.pg)].map(x=>pgBtn(x)).join(" · ")}</div></details>`).join("")}`:""}
+ ${xtraHTML(id)}
+ ${(PQ[id]||[]).length?`<h3>Preguntas de examen <span class="sb r">Resumen de Oftalmo</span></h3><p class="lead" style="font-size:13.5px;margin:0 0 6px">Pensá la respuesta y tocá para verla.</p>${PQ[id].map(([q,a],k)=>`<details class="qa" data-k="q${k}"><summary>${esc(q)}</summary><div>${esc(a)}</div></details>`).join("")}`:""}
+ <label class="done"><input type="checkbox" id="chk"${vistos[id]?" checked":""}> Ya la repasé</label>
+ <div class="nav2">
+  <button class="btn pri" data-pg="${e.pg[0]}">Leer ${pgTxt(e.pg)} completas</button>
+  ${i>-1&&i<RECORRIDO.length-1?`<button class="btn" data-e="${RECORRIDO[i+1]}">Siguiente: ${esc(E[RECORRIDO[i+1]].n)} ›</button>`:""}
+  <button class="btn" id="volver">Índice</button>
+ </div>`;
+ $("#chk").onchange=ev=>{if(ev.target.checked)vistos[id]=1;else delete vistos[id];saveV()};
+ $("#volver").onclick=()=>{inicio();go("default")};
+ panel.scrollTop=0;
+ if(window.innerWidth<=860){const st=document.getElementById("stage");window.scrollTo({top:Math.max(0,panel.offsetTop-st.offsetHeight),behavior:"smooth"})}
+ highlight(id);go(id);
+ try{history.replaceState(null,"","#e-"+id)}catch(e){}
+}
+document.addEventListener("click",ev=>{
+ const fs=ev.target.closest("[data-fs]");if(fs&&sel){fSrc=fs.dataset.fs;const x=document.getElementById("xtra");if(x){x.outerHTML=xtraHTML(sel)}return}
+ const pg=ev.target.closest("[data-pg]");if(pg){abrirLector(+pg.dataset.pg,pg.dataset.src||"v");return}
+ const e=ev.target.closest("[data-e]");if(e){ficha(e.dataset.e)}
+});
+$("#bInicio").onclick=()=>{inicio();go("default")};
+
+/* ---------- lector ---------- */
+let cur="v",verTxt=false;const textos={},built={};
+const LS=["v","c","r"];
+function pgLabel(f,p){return f==="c"&&p>1?`Pág. ${p} <span style="font-weight:400">(impresa ${p-1})</span>`:`Pág. ${p}`}
+function buildSrc(f){
+ const S=SRC[f];let box=document.getElementById("src-"+f);
+ if(!box){box=document.createElement("div");box.id="src-"+f;$("#lpages").appendChild(box)}
+ if(built[f])return box;built[f]=true;
+ let h="";for(let p=1;p<=S.N;p++){const u=f==="v"?UNIDADES.filter(x=>p>=x.pg[0]&&p<=x.pg[1]).map(x=>"U"+x.u).join(", "):"";h+=`<div class="pgw" id="pg-${f}-${p}"><div class="pgh"><b>${pgLabel(f,p)}</b><span>${f==="v"?(u||"Portada"):S.n}</span></div><img loading="lazy" alt="Página ${p} de ${S.n}" src="${S.dir}/${String(p).padStart(3,"0")}.jpg"></div>`}
+ box.innerHTML=h;return box}
+function setSrc(f){cur=f;LS.forEach(k=>{const b=document.getElementById("src-"+k);if(b)b.hidden=k!==f});buildSrc(f);
+ $("#lSrc").innerHTML=LS.map(k=>`<button data-ls="${k}" class="${k===f?"on":""}">${SRC[k].n} · ${SRC[k].N}</button>`).join("");
+ $("#lUnit").hidden=f!=="v";if(verTxt)aplicarTxt();if($("#lq").value.trim().length<3)lsideUnits()}
+function lsideUnits(){
+ if(cur==="v"){$("#lside").innerHTML=UNIDADES.map(u=>`<button data-go="${u.pg[0]}"><b style="color:var(--acc)">U${u.u}</b> ${esc(u.n)} <span style="color:var(--mute)">${pgTxt(u.pg)}</span></button>`).join("");return}
+ /* índice armado con las secciones de las fichas que citan esta fuente */
+ const idx=[];Object.entries(XT).forEach(([id,L])=>L.forEach(x=>{if(x.f===cur&&E[id])idx.push([x.pg[0],x.pg[1],E[id].n,x.n])}));
+ idx.sort((a,b)=>a[0]-b[0]);
+ $("#lside").innerHTML=`<div style="padding:6px;color:var(--mute)">${esc(SRC[cur].l)}. Índice por tema:</div>`+idx.map(([a,b,n,t])=>`<button data-go="${a}"><b style="color:var(--acc)">${esc(n)}</b> · ${esc(t)} <span style="color:var(--mute)">${pgTxt([a,b])}</span></button>`).join("")}
+async function getTexto(f){if(textos[f])return textos[f];const r=await fetch(SRC[f].txt);textos[f]=await r.json();return textos[f]}
+function irPg(p){const el=document.getElementById(`pg-${cur}-${p}`);if(el)el.scrollIntoView({block:"start"})}
+function abrirLector(p,f){$("#lector").hidden=false;document.body.style.overflow="hidden";setSrc(f||"v");requestAnimationFrame(()=>irPg(p||1))}
+$("#bLector").onclick=()=>abrirLector(1,cur);
+$("#lClose").onclick=()=>{$("#lector").hidden=true;document.body.style.overflow=""};
+$("#lUnit").innerHTML=`<option value="">Ir a unidad…</option>`+UNIDADES.map(u=>`<option value="${u.pg[0]}">U${u.u} · ${esc(u.n)} (${pgTxt(u.pg)})</option>`).join("");
+$("#lUnit").onchange=ev=>{if(ev.target.value)irPg(+ev.target.value)};
+$("#lSrc").addEventListener("click",ev=>{const b=ev.target.closest("[data-ls]");if(b){setSrc(b.dataset.ls);$("#lpages").scrollTop=0;const q=$("#lq").value.trim();if(q.length>=3)buscar(q)}});
+$("#lside").addEventListener("click",ev=>{const b=ev.target.closest("[data-go]");if(!b)return;if(b.dataset.gs&&b.dataset.gs!==cur)setSrc(b.dataset.gs);requestAnimationFrame(()=>irPg(+b.dataset.go))});
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+/* ---------- buscador del atlas ---------- */
+const plain=h=>String(h).replace(/<[^>]+>/g,"").replace(/&gt;/g,">").replace(/&lt;/g,"<").replace(/&amp;/g,"&");
+const IDX=[];
+(function(){
+ Object.values(E).forEach(e=>IDX.push({t:"Estructuras y temas",ti:e.n,tx:plain(e.cri||"")+" "+(e.an||[]).map(plain).join(" "),id:e.id,src:"v"}));
+ Object.entries(TIPS).forEach(([l,t])=>{IDX.push({t:"Partes del modelo",ti:l,tx:[t.d,...(t.k||[]),t.p].map(plain).join(" "),part:l})});
+ Object.values(E).forEach(e=>(e.pa||[]).forEach((p,k)=>IDX.push({t:"Patologías y temas (Vitellini)",ti:p.n,sub:e.n,tx:p.t.map(plain).join(" "),id:e.id,k:"pa"+k,src:"v"})));
+ Object.entries(XT).forEach(([id,L])=>L.forEach((x,k)=>E[id]&&IDX.push({t:"Otros resúmenes",ti:x.n,sub:E[id].n,tx:x.t.map(plain).join(" "),id,k:"x"+k,src:x.f})));
+ Object.entries(PQ).forEach(([id,L])=>L.forEach(([q,a],k)=>E[id]&&IDX.push({t:"Preguntas de examen",ti:q,sub:E[id].n,tx:a,id,k:"q"+k,src:"r"})));
+ IDX.forEach(r=>{r.nti=norm(r.ti);r.ntx=norm(r.tx)});
+})();
+let qSel=0,qList=[];
+function snip(t,nq){const n=norm(t),j=n.indexOf(nq);if(j<0)return esc(t.slice(0,110))+(t.length>110?"…":"");const a=Math.max(0,j-50),b=Math.min(t.length,j+nq.length+70);return(a?"…":"")+esc(t.slice(a,j))+"<mark>"+esc(t.slice(j,j+nq.length))+"</mark>"+esc(t.slice(j+nq.length,b))+(b<t.length?"…":"")}
+function hl(t,nq){const j=norm(t).indexOf(nq);return j<0?esc(t):esc(t.slice(0,j))+"<mark>"+esc(t.slice(j,j+nq.length))+"</mark>"+esc(t.slice(j+nq.length))}
+function buscarAtlas(q){
+ const box=$("#qres"),nq=norm(q.trim());if(nq.length<2){box.hidden=true;return}
+ const words=nq.split(/\s+/).filter(Boolean);
+ const sc=r=>{let s=0;for(const w of words){if(r.nti.includes(w))s+=r.nti.startsWith(w)?6:4;else if(r.ntx.includes(w))s+=1;else return 0}if(r.nti.includes(nq))s+=5;else if(r.ntx.includes(nq))s+=2;return s};
+ const res=IDX.map(r=>[sc(r),r]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
+ const groups={};res.forEach(([,r])=>{(groups[r.t]=groups[r.t]||[]).push(r)});
+ const ord=["Partes del modelo","Estructuras y temas","Patologías y temas (Vitellini)","Otros resúmenes","Preguntas de examen"];
+ qList=[];let h="";
+ ord.forEach(g=>{const L=(groups[g]||[]).slice(0,g==="Otros resúmenes"||g.startsWith("Patolog")?8:6);if(!L.length)return;h+=`<div class="qg">${g} · ${groups[g].length}</div>`;
+  L.forEach(r=>{const i=qList.push(r)-1;const ctx=r.ntx.includes(words[0])&&!r.nti.includes(words[0])?snip(r.tx,words[0]):"";
+   h+=`<button data-qi="${i}">${r.src&&r.src!=="v"?sb(r.src)+" ":""}<b>${hl(r.ti,words[0])}</b>${r.sub?` <span style="color:var(--mute)">· ${esc(r.sub)}</span>`:""}${ctx?`<small>${ctx}</small>`:""}</button>`})});
+ qList.push({lector:q.trim()});
+ h+=`<button data-qi="${qList.length-1}" style="color:var(--cob)">Buscar «${esc(q.trim())}» en las páginas de los tres resúmenes ›</button>`;
+ if(!res.length)h=`<div class="vacio">Nada en las fichas para «${esc(q.trim())}».</div>`+h;
+ box.innerHTML=h;box.hidden=false;qSel=0;marcarSel()}
+function marcarSel(){[...$("#qres").querySelectorAll("[data-qi]")].forEach((b,i)=>{b.classList.toggle("on",i===qSel);if(i===qSel)b.scrollIntoView({block:"nearest"})})}
+function irResultado(r){
+ $("#qres").hidden=true;$("#q").blur();
+ if(r.lector){abrirLector(1,"v");$("#lq").value=r.lector;buscar(r.lector);return}
+ if(r.part){const sid=window.__sidDe&&window.__sidDe(r.part);if(sid){ficha(sid);window.__verPieza&&window.__verPieza(r.part)}return}
+ if(r.k&&r.k[0]==="x")fSrc="todas";
+ ficha(r.id);
+ if(r.k){let el=panel.querySelector(`[data-k="${r.k}"]`);if(!el&&r.k[0]==="x"){fSrc="todas";const x=document.getElementById("xtra");if(x)x.outerHTML=xtraHTML(r.id);el=panel.querySelector(`[data-k="${r.k}"]`)}
+  if(el){el.open=true;requestAnimationFrame(()=>{el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")})}}}
+let qT2;$("#q").addEventListener("input",ev=>{clearTimeout(qT2);qT2=setTimeout(()=>buscarAtlas(ev.target.value),120)});
+$("#q").addEventListener("focus",ev=>{if(ev.target.value.trim().length>=2)buscarAtlas(ev.target.value)});
+$("#q").addEventListener("keydown",ev=>{const n=qList.length;if($("#qres").hidden)return;
+ if(ev.key==="ArrowDown"){ev.preventDefault();qSel=(qSel+1)%n;marcarSel()}else if(ev.key==="ArrowUp"){ev.preventDefault();qSel=(qSel-1+n)%n;marcarSel()}
+ else if(ev.key==="Enter"){ev.preventDefault();if(qList[qSel])irResultado(qList[qSel])}else if(ev.key==="Escape"){$("#qres").hidden=true}});
+$("#qres").addEventListener("mousedown",ev=>ev.preventDefault());
+$("#qres").addEventListener("click",ev=>{const b=ev.target.closest("[data-qi]");if(b)irResultado(qList[+b.dataset.qi])});
+document.addEventListener("click",ev=>{if(!ev.target.closest(".bus"))$("#qres").hidden=true});
+document.addEventListener("keydown",ev=>{if(ev.key==="/"&&$("#lector").hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ev.preventDefault();$("#q").focus()}});
+let qT;$("#lq").addEventListener("input",ev=>{clearTimeout(qT);qT=setTimeout(()=>buscar(ev.target.value.trim()),220)});
+async function buscar(q){
+ if(q.length<3){lsideUnits();return}
+ const nq=norm(q);const res={};
+ for(const f of LS){const T=await getTexto(f);res[f]=[];T.forEach((t,i)=>{const nt=norm(t);let k=nt.indexOf(nq);if(k<0)return;let c=0,x=k;while(x>-1){c++;x=nt.indexOf(nq,x+1)}
+  const a=Math.max(0,k-60),b=Math.min(t.length,k+nq.length+80);const s=t.slice(a,b).replace(/\s+/g," ");
+  const sn=norm(s),j=sn.indexOf(nq);const snip=j>-1?esc(s.slice(0,j))+"<mark>"+esc(s.slice(j,j+nq.length))+"</mark>"+esc(s.slice(j+nq.length)):esc(s);
+  res[f].push(`<button class="r" data-gs="${f}" data-go="${i+1}"><span class="sb ${f}">${SRC[f].n}</span> <b>Pág. ${i+1}</b> · ${c} vez${c>1?"es":""}<br>…${snip}…</button>`)})}
+ const order=[cur,...LS.filter(f=>f!==cur)];const tot=order.reduce((n,f)=>n+res[f].length,0);
+ $("#lside").innerHTML=tot?`<div style="padding:6px;color:var(--mute)">${tot} página${tot>1?"s":""} con «${esc(q)}» · ${LS.map(f=>SRC[f].n+": "+res[f].length).join(" · ")}</div>`+order.map(f=>res[f].join("")).join(""):`<div style="padding:6px;color:var(--mute)">Sin resultados para «${esc(q)}» en los tres resúmenes.</div>`;
+}
+async function aplicarTxt(){const f=cur,T=verTxt?await getTexto(f):null;
+ for(let p=1;p<=SRC[f].N;p++){const w=document.getElementById(`pg-${f}-${p}`);if(!w)continue;const img=w.querySelector("img");let pre=w.querySelector("pre");
+  if(verTxt){img.hidden=true;if(!pre){pre=document.createElement("pre");pre.textContent=T[p-1]||"(página de imagen)";w.appendChild(pre)}pre.hidden=false}else{img.hidden=false;if(pre)pre.hidden=true}}}
+$("#lTxt").onclick=()=>{verTxt=!verTxt;$("#lTxt").textContent=verTxt?"Ver páginas":"Ver texto";aplicarTxt()};
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("#lector").hidden)$("#lClose").click()});
+
+/* ---------- escena 3D ---------- */
+let sel=null;const stage=$("#stage");
+let highlight=()=>{},go=()=>{};
+if(!window.THREE){$("#load").textContent="No se pudo cargar three.js. El índice y el resumen completo funcionan igual.";}
+else{
+const T3=THREE;T3.ColorManagement&&(T3.ColorManagement.legacyMode=false);
+const renderer=new T3.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=T3.sRGBEncoding;renderer.toneMapping=T3.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.physicallyCorrectLights=false;renderer.localClippingEnabled=true;
+stage.prepend(renderer.domElement);
+const scene=new T3.Scene();
+const cam=new T3.PerspectiveCamera(38,1,0.5,600);cam.position.set(36,12,26);
+const ctl=new T3.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.minDistance=8;ctl.maxDistance=220;ctl.target.set(0,0,-1);
+if(T3.RoomEnvironment){const pm=new T3.PMREMGenerator(renderer);scene.environment=pm.fromScene(new T3.RoomEnvironment(),.04).texture}
+scene.add(new T3.HemisphereLight(0xfff1e6,0x2a1410,.45));
+const dl=new T3.DirectionalLight(0xffffff,1.05);dl.position.set(30,40,50);scene.add(dl);
+const dl2=new T3.DirectionalLight(0xffc9a8,.35);dl2.position.set(-40,-10,-30);scene.add(dl2);
+const cut=new T3.Plane(new T3.Vector3(-1,0,0),0);
+const picks=[];const groups={parp:[],mus:[],orb:[],via:[]};
+function mat(o){const m=new T3.MeshPhysicalMaterial(Object.assign({roughness:.55,metalness:0,side:T3.DoubleSide,envMapIntensity:.55},o.m||{}));if(o.clip){m.clippingPlanes=[cut];m.userData.clip=1}return m}
+const PARTS=new Map();
+function reg(label,sid,obj,g){if(g)obj.userData.g=g;let P=PARTS.get(label);if(!P){P={label,sid,objs:[]};PARTS.set(label,P)}P.objs.push(obj)}
+function add(geo,o){const m=new T3.Mesh(geo,mat(o));m.userData={sid:o.sid,label:o.label||E[o.sid].n,clip:!!o.clip,soft:!!o.soft,base:(o.m&&o.m.emissive)||0,g:o.g};if(o.pos)m.position.copy(o.pos);scene.add(m);picks.push(m);if(o.g)groups[o.g].push(m);reg(m.userData.label,o.sid,m,o.g);return m}
+const shell=(r,t0,t1)=>{const g=new T3.SphereGeometry(r,72,48,0,Math.PI*2,t0,t1-t0);g.rotateX(Math.PI/2);return g};
+const V=(x,y,z)=>new T3.Vector3(x,y,z);
+const tube=(pts,r,seg)=>new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),seg||64,r,12,false);
+/* ---- texturas procedurales ---- */
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const ctex=(w,h,draw,rep)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");draw(x,w,h);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
+const blot=(x,w,h,n,cols,r0,r1,a)=>{for(let i=0;i<n;i++){const cx=rnd()*w,cy=rnd()*h,r=r0+rnd()*(r1-r0);const g=x.createRadialGradient(cx,cy,0,cx,cy,r);const c=cols[i%cols.length];g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");x.globalAlpha=a;x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r)}x.globalAlpha=1};
+const walk=(x,x0,y0,ang,len,wid,col,step,br)=>{x.strokeStyle=col;let px=x0,py=y0;for(let i=0;i<len;i++){ang+=(rnd()-.5)*.5;const nx=px+Math.cos(ang)*step,ny=py+Math.sin(ang)*step;x.lineWidth=Math.max(.4,wid*(1-i/len));x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny;if(br&&rnd()<.06)walk(x,px,py,ang+(rnd()-.5)*1.6,len*.45|0,wid*.6,col,step,br-1)}};
+const TX={};
+TX.sclera=ctex(1024,512,(x,w,h)=>{x.fillStyle="#efe9e1";x.fillRect(0,0,w,h);blot(x,w,h,140,["#e6dccf","#f6f2ec","#e9e3ee"],20,70,.5);
+ const gr=x.createLinearGradient(0,0,0,h*.35);gr.addColorStop(0,"rgba(214,120,110,.28)");gr.addColorStop(1,"rgba(214,120,110,0)");x.fillStyle=gr;x.fillRect(0,0,w,h*.35);
+ x.lineCap="round";for(let i=0;i<46;i++)walk(x,rnd()*w,h*(.02+rnd()*.08),Math.PI/2+(rnd()-.5)*.6,60+rnd()*60,1.6+rnd()*1.6,`rgba(${150+rnd()*60|0},${30+rnd()*30|0},${35+rnd()*25|0},${.45+rnd()*.3})`,2.2,2);
+ for(let i=0;i<20;i++)walk(x,rnd()*w,h*(.4+rnd()*.5),rnd()*6.28,40,1.2,"rgba(120,80,110,.25)",3,1)});
+TX.iris=ctex(1024,1024,(x,w,h)=>{const c=w/2,R=c*6.05/6.1,P=c*1.9/6.1;
+ let g=x.createRadialGradient(c,c,P,c,c,R);g.addColorStop(0,"#4a2a10");g.addColorStop(.25,"#8a5a1e");g.addColorStop(.42,"#a77a2e");g.addColorStop(.55,"#6f7a3a");g.addColorStop(.85,"#4f6a38");g.addColorStop(.97,"#2a3420");g.addColorStop(1,"#1a1f14");x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.lineCap="round";for(let i=0;i<1400;i++){const a=rnd()*6.283,r0=P+rnd()*(R-P)*.3,r1=r0+(R-r0)*(.4+rnd()*.6),wv=(rnd()-.5)*.08;x.strokeStyle=rnd()>.45?`rgba(${210+rnd()*40|0},${170+rnd()*50|0},${100+rnd()*40|0},${.18+rnd()*.25})`:`rgba(30,20,10,${.15+rnd()*.25})`;x.lineWidth=.6+rnd()*1.8;x.beginPath();x.moveTo(c+Math.cos(a)*r0,c+Math.sin(a)*r0);x.quadraticCurveTo(c+Math.cos(a+wv)*(r0+r1)/2,c+Math.sin(a+wv)*(r0+r1)/2,c+Math.cos(a+wv*2)*r1,c+Math.sin(a+wv*2)*r1);x.stroke()}
+ x.strokeStyle="rgba(225,185,110,.7)";x.lineWidth=5;x.beginPath();for(let i=0;i<=180;i++){const a=i/180*6.283,r=P+(R-P)*.32+Math.sin(a*23)*6+Math.sin(a*7)*5;i?x.lineTo(c+Math.cos(a)*r,c+Math.sin(a)*r):x.moveTo(c+Math.cos(a)*r,c+Math.sin(a)*r)}x.stroke();
+ for(let i=0;i<70;i++){const a=rnd()*6.283,r=P+(R-P)*(.35+rnd()*.5);x.save();x.translate(c+Math.cos(a)*r,c+Math.sin(a)*r);x.rotate(a);x.fillStyle=`rgba(25,18,8,${.35+rnd()*.3})`;x.beginPath();x.ellipse(0,0,8+rnd()*16,3+rnd()*5,0,0,6.283);x.fill();x.restore()}
+ for(let k=0;k<4;k++){x.strokeStyle="rgba(20,28,14,.35)";x.lineWidth=2;x.beginPath();x.arc(c,c,P+(R-P)*(.72+k*.06),0,6.283);x.stroke()}
+ g=x.createRadialGradient(c,c,R*.9,c,c,R);g.addColorStop(0,"rgba(15,20,12,0)");g.addColorStop(1,"rgba(15,20,12,.85)");x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.strokeStyle="#2b1406";x.lineWidth=10;x.beginPath();x.arc(c,c,P+4,0,6.283);x.stroke()});
+TX.fundus=ctex(1024,512,(x,w,h)=>{x.fillStyle="#c9532c";x.fillRect(0,0,w,h);blot(x,w,h,260,["#e0743c","#b2401f","#d8622f","#a3381c"],12,45,.55);
+ for(let i=0;i<140;i++)walk(x,rnd()*w,rnd()*h,rnd()*6.28,30,3,"rgba(150,45,25,.25)",4,1);
+ const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,"rgba(60,20,10,.45)");gr.addColorStop(.35,"rgba(60,20,10,0)");x.fillStyle=gr;x.fillRect(0,0,w,h)});
+TX.choroid=ctex(1024,512,(x,w,h)=>{x.fillStyle="#5a1d16";x.fillRect(0,0,w,h);x.lineCap="round";for(let i=0;i<220;i++)walk(x,rnd()*w,rnd()*h,rnd()*6.28,40,4+rnd()*4,`rgba(${120+rnd()*50|0},30,25,.5)`,4,1);blot(x,w,h,80,["#2a0d08"],10,30,.5)});
+TX.macula=ctex(256,256,(x,w,h)=>{const c=w/2;let g=x.createRadialGradient(c,c,0,c,c,c);g.addColorStop(0,"rgba(90,25,10,1)");g.addColorStop(.25,"rgba(120,40,15,.95)");g.addColorStop(.55,"rgba(170,90,30,.6)");g.addColorStop(1,"rgba(200,110,40,0)");x.fillStyle=g;x.fillRect(0,0,w,h);
+ g=x.createRadialGradient(c,c,0,c,c,10);g.addColorStop(0,"rgba(255,250,235,.95)");g.addColorStop(1,"rgba(255,250,235,0)");x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.strokeStyle="rgba(255,230,190,.35)";x.lineWidth=3;x.beginPath();x.arc(c,c,c*.62,0,6.283);x.stroke()});
+TX.papila=ctex(256,256,(x,w,h)=>{const c=w/2;let g=x.createRadialGradient(c*.92,c,0,c,c,c);g.addColorStop(0,"#fff6e2");g.addColorStop(.33,"#f6d8a8");g.addColorStop(.62,"#f0a77c");g.addColorStop(.85,"rgba(230,140,95,.9)");g.addColorStop(1,"rgba(200,90,50,0)");x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.strokeStyle="rgba(80,40,25,.45)";x.lineWidth=4;x.beginPath();x.arc(c,c,c*.8,0,6.283);x.stroke()});
+TX.muscle=ctex(64,256,(x,w,h)=>{x.fillStyle="#b4463c";x.fillRect(0,0,w,h);for(let y=0;y<h;y+=2){x.fillStyle=`rgba(${rnd()>.5?"235,140,120":"90,20,20"},${.15+rnd()*.25})`;x.fillRect(0,y,w,1)}},[6,1]);
+TX.skin=ctex(512,256,(x,w,h)=>{x.fillStyle="#d6a088";x.fillRect(0,0,w,h);blot(x,w,h,300,["#c98f78","#e2b39c","#cc8a7c"],4,18,.45);for(let i=0;i<40;i++){x.strokeStyle="rgba(140,80,60,.18)";x.lineWidth=1;const y=rnd()*h;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.3,y+10*(rnd()-.5),w*.7,y+10*(rnd()-.5),w,y);x.stroke()}});
+TX.nerve=ctex(64,256,(x,w,h)=>{x.fillStyle="#efe2cc";x.fillRect(0,0,w,h);for(let y=0;y<h;y+=3){x.fillStyle=`rgba(${rnd()>.5?"255,255,245":"180,150,120"},${.2+rnd()*.25})`;x.fillRect(0,y,w,1+rnd()*2)}},[4,1]);
+TX.bone=ctex(512,512,(x,w,h)=>{x.fillStyle="#d8c6aa";x.fillRect(0,0,w,h);blot(x,w,h,400,["#c2ab8a","#e8dac2","#b89f7d"],3,14,.5)});
+
+/* globo */
+add(shell(12,.56,Math.PI),{sid:"esclera",clip:1,m:{map:TX.sclera,roughness:.42,clearcoat:.7,clearcoatRoughness:.25}});
+add(shell(12.12,.56,1.28),{sid:"conjuntiva",clip:1,m:{color:0xf3c2b8,transparent:true,opacity:.12,depthWrite:false,clearcoat:1,clearcoatRoughness:.1}});
+add(shell(11.72,.8,Math.PI),{sid:"coroides",clip:1,m:{map:TX.choroid,roughness:.7}});
+add(shell(11.45,1.0,Math.PI),{sid:"retina",clip:1,m:{map:TX.fundus,roughness:.5,clearcoat:.35,clearcoatRoughness:.4}});
+add(shell(11.0,.92,Math.PI),{sid:"vitreo",clip:1,soft:1,m:{color:0x9fd3ff,transparent:true,opacity:.08,depthWrite:false}});
+{const g=new T3.SphereGeometry(7.8,64,24,0,Math.PI*2,0,.935);g.rotateX(Math.PI/2);add(g,{sid:"cornea",pos:V(0,0,5.6),m:{color:0xffffff,transmission:1,ior:1.376,thickness:.6,roughness:0,clearcoat:1,clearcoatRoughness:0,envMapIntensity:1.6,specularIntensity:1,attenuationColor:new T3.Color(0xe8f4ff),attenuationDistance:20}})}
+{const g=new T3.SphereGeometry(7.55,48,16,0,Math.PI*2,0,.9);g.rotateX(Math.PI/2);add(g,{sid:"angulo",label:"Cámara anterior (humor acuoso)",soft:1,pos:V(0,0,5.55),m:{color:0xd8f0f6,transparent:true,opacity:.06,depthWrite:false}})}
+{const g=new T3.TorusGeometry(6.08,.3,10,72);add(g,{sid:"angulo",label:"Ángulo: trabeculado y canal de Schlemm",pos:V(0,0,9.95),m:{color:0x7a5a48,roughness:.7}})}
+/* iris con textura */
+{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");const gr=x.createRadialGradient(128,128,20,128,128,128);gr.addColorStop(0,"#3b2a12");gr.addColorStop(.35,"#7a5a22");gr.addColorStop(.7,"#5b7a3c");gr.addColorStop(1,"#2e3a1e");x.fillStyle=gr;x.fillRect(0,0,256,256);
+ let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;x.globalAlpha=.35;for(let i=0;i<260;i++){const a=R()*Math.PI*2;x.strokeStyle=R()>.5?"#e3c27a":"#1d1408";x.lineWidth=.6+R()*1.4;x.beginPath();x.moveTo(128+Math.cos(a)*30,128+Math.sin(a)*30);x.lineTo(128+Math.cos(a+.05)*128,128+Math.sin(a+.05)*128);x.stroke()}
+ const tx=new T3.CanvasTexture(c);const g=new T3.RingGeometry(1.9,6.05,72,4);
+ const uv=g.attributes.uv,p=g.attributes.position;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/12.2+.5,p.getY(i)/12.2+.5);
+ add(g,{sid:"iris",pos:V(0,0,9.55),m:{map:TX.iris,roughness:.6,clearcoat:.3}})}
+add(new T3.CircleGeometry(1.9,48),{sid:"pupila",label:"Pupila",pos:V(0,0,9.5),m:{color:0x020101,roughness:.2,clearcoat:1}});
+{const g=new T3.TorusGeometry(6.7,.95,14,72);const m=add(g,{sid:"ciliar",label:"Cuerpo ciliar",pos:V(0,0,8.5),m:{color:0x4a2219,roughness:.6}});m.scale.z=.85;
+ for(let i=0;i<70;i++){const a=i/70*Math.PI*2;const pm=add(new T3.SphereGeometry(1,10,8),{sid:"ciliar",label:"Procesos ciliares",pos:V(Math.cos(a)*5.95,Math.sin(a)*5.95,8.3),m:{color:0x3a160f,roughness:.5}});pm.scale.set(.45,.16,.7);pm.rotation.z=a}
+ const pts=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2;pts.push(V(Math.cos(a)*5.8,Math.sin(a)*5.8,8.5),V(Math.cos(a)*4.35,Math.sin(a)*4.35,7.6+(i%2?.5:-.5)))}
+ const lg=new T3.BufferGeometry().setFromPoints(pts);const ls=new T3.LineSegments(lg,new T3.LineBasicMaterial({color:0xf3ead5,transparent:true,opacity:.3}));scene.add(ls);reg("Zónula de Zinn","cristalino",ls)}
+{const g=new T3.SphereGeometry(1,48,32);const m=add(g,{sid:"cristalino",pos:V(0,0,7.35),m:{color:0xfff3d6,transmission:.92,ior:1.42,thickness:3,roughness:.08,clearcoat:.6,envMapIntensity:1.2,attenuationColor:new T3.Color(0xf5d98f),attenuationDistance:9}});m.scale.set(4.4,4.4,1.95)}
+/* fondo: mácula, papila, vasos */
+const R0=11.3;const onS=(x,y,r)=>{r=r||R0;return V(x,y,-Math.sqrt(Math.max(0,r*r-x*x-y*y)))};
+{const m=add(new T3.CircleGeometry(2.4,48),{sid:"macula",label:"Mácula",clip:1,pos:onS(0,0,11.4),m:{map:TX.macula,transparent:true,depthWrite:false,roughness:.4,clearcoat:.5}});m.lookAt(0,0,0);
+ const f=add(new T3.CircleGeometry(.5,24),{sid:"macula",label:"Fóvea",clip:1,pos:onS(0,0,11.36),m:{color:0x9c3d16,transparent:true,opacity:0,depthWrite:false}});f.lookAt(0,0,0)}
+const papP=onS(-3.6,.2,11.38);
+{const m=add(new T3.CircleGeometry(1.25,40),{sid:"nervio",label:"Papila (disco óptico)",clip:1,pos:papP,m:{map:TX.papila,transparent:true,depthWrite:false,roughness:.6}});m.lookAt(0,0,0);
+ const c=add(new T3.CircleGeometry(.42,24),{sid:"nervio",label:"Excavación papilar",clip:1,pos:onS(-3.6,.2,11.34),m:{color:0xfff3dc,transparent:true,opacity:0,depthWrite:false}});c.lookAt(0,0,0)}
+{const arc=(pts,r,col,lab)=>add(tube(pts.map(p=>onS(p[0],p[1])),r,80),{sid:"vasos",label:lab,clip:1,m:{color:col,roughness:.3,clearcoat:.8}});
+ const A=[[-3.5,.6],[-2.4,2.6],[0,3.7],[3.4,3.7],[6.4,2.9],[9,1.7]],Vn=[[-3.3,.9],[-2,3.1],[.3,4.3],[3.6,4.3],[6.6,3.5],[9.2,2.3]];
+ const AN=[[-3.7,.6],[-5,2.4],[-7,4.1],[-8.8,5.2]],VN=[[-3.5,.9],[-4.6,2.9],[-6.4,4.7],[-8.2,5.9]];
+ const fl=a=>a.map(p=>[p[0],-p[1]+.4]);
+ [A,fl(A),AN,fl(AN)].forEach(p=>arc(p,.11,0xd0262b,"Arteria de la retina"));
+ [Vn,fl(Vn),VN,fl(VN)].forEach(p=>arc(p,.16,0x6e1230,"Vena de la retina"));
+ arc([[1.5,3.7],[2.1,5.2],[2.6,7]],.08,0xd0262b,"Arteria de la retina");arc([[1.5,-2.9],[2.1,-4.4],[2.6,-6.3]],.08,0xd0262b,"Arteria de la retina")}
+/* nervio óptico */
+const AP=V(-8,0,-36);
+add(tube([papP,papP.clone().multiplyScalar(1.12),V(-5.3,.2,-16),V(-7,.1,-26),AP],1.5,60),{sid:"nervio",label:"Nervio óptico",m:{map:TX.nerve,roughness:.55,clearcoat:.3}});
+/* párpados */
+function lid(up){const P=[],I=[],nx=40,ny=14;const mU=x=>3.4*(1-(x/12.6)**2)-.2,mL=x=>-(2.9*(1-(x/12.6)**2)-.2);
+ for(let i=0;i<=nx;i++){const x=-12.4+24.8*i/nx;const top=Math.sqrt(Math.max(0,12.9**2-x*x));for(let j=0;j<=ny;j++){const t=j/ny;const y=up?mU(x)+Math.min(top-mU(x),6.5*(1-(x/13)**2)+.6)*t:mL(x)-Math.min(top+mL(x),5*(1-(x/13)**2)+.5)*t;const z=Math.sqrt(Math.max(0,14.2**2-x*x-y*y))-.4;P.push(x,y,z)}}
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=i*(ny+1)+j,b=a+ny+1;I.push(a,b,a+1,b,b+1,a+1)}
+ const g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+ const uvs=[];for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++)uvs.push(i/nx,j/ny);g.setAttribute("uv",new T3.Float32BufferAttribute(uvs,2));
+ add(g,{sid:"parpados",label:up?"Párpado superior":"Párpado inferior",g:"parp",m:{map:TX.skin,roughness:.62,side:T3.FrontSide,sheen:.6,sheenColor:new T3.Color(0xffd2bf)}});
+ add(g,{sid:"parpados",label:"Conjuntiva tarsal",g:"parp",m:{color:0xc8645d,roughness:.3,clearcoat:.8,side:T3.BackSide}});
+ const mg=[];for(let i=0;i<=nx;i++){const x=-12.4+24.8*i/nx;const y=up?mU(x):mL(x);mg.push(V(x,y,Math.sqrt(14.2**2-x*x-y*y)-.6))}add(new T3.TubeGeometry(new T3.CatmullRomCurve3(mg),60,.35,8,false),{sid:"parpados",label:"Borde libre palpebral",g:"parp",m:{color:0xb8796a,roughness:.4,clearcoat:.6}});
+ const L=[];for(let i=1;i<nx;i++){const x=-12.4+24.8*i/nx;const y=up?mU(x):mL(x);const z=Math.sqrt(14.2**2-x*x-y*y)-.4;L.push(V(x,y,z),V(x*1.03,y+(up?.7:-.5),z+.9),V(x*1.03,y+(up?.7:-.5),z+.9),V(x*1.05,y+(up?1.6:-1.1),z+1.2))}
+ const ls=new T3.LineSegments(new T3.BufferGeometry().setFromPoints(L),new T3.LineBasicMaterial({color:0x1a0e08}));scene.add(ls);groups.parp.push(ls);reg("Pestañas","parpados",ls,"parp")}
+lid(true);lid(false);
+/* aparato lagrimal */
+{const m=add(new T3.SphereGeometry(1,24,16),{sid:"lagrimal",label:"Glándula lagrimal",pos:V(10,10,5),m:{color:0xf0a7b5}});m.scale.set(4,1.5,2.4);m.rotation.z=-.6;
+ const zl=(x,y)=>Math.sqrt(14.2**2-x*x-y*y)-.4;
+ add(tube([V(-11.6,.5,zl(-11.6,.5)),V(-13,1.2,7.6),V(-14.2,1.3,6.2)],.32,20),{sid:"lagrimal",label:"Canalículo superior"});
+ add(tube([V(-11.6,-.3,zl(-11.6,-.3)),V(-13,-.6,7.4),V(-14.2,.2,6.2)],.32,20),{sid:"lagrimal",label:"Canalículo inferior"});
+ add(new T3.CapsuleGeometry?new T3.CapsuleGeometry(1.15,4.5,6,14):new T3.CylinderGeometry(1.15,1.15,6,16),{sid:"lagrimal",label:"Saco lagrimal",pos:V(-14.6,1.2,5.6),m:{color:0xc89ad6}});
+ add(tube([V(-14.7,-1.8,5.6),V(-15,-8,4.6),V(-15.2,-15,3.2)],.75,24),{sid:"lagrimal",label:"Conducto nasolagrimal",m:{color:0xc89ad6}})}
+/* órbita */
+{const rc=V(1.5,1,11.5),nr=26,ns=56,P=[],I=[];for(let i=0;i<=nr;i++){const t=i/nr;const c=rc.clone().lerp(AP,t);const s=Math.pow(1-t,.75)+.04;for(let j=0;j<=ns;j++){const a=j/ns*Math.PI*2;const k=1+.08*Math.cos(4*a);P.push(c.x+23*s*Math.cos(a)*k,c.y+20*s*Math.sin(a)*k,c.z)}}
+ for(let i=0;i<nr;i++)for(let j=0;j<ns;j++){const a=i*(ns+1)+j,b=a+ns+1;I.push(a,b,a+1,b,b+1,a+1)}
+ const g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+ const m=add(g,{sid:"orbita",soft:1,g:"orb",m:{map:TX.bone,transparent:true,opacity:.32,depthWrite:false,side:T3.BackSide,roughness:.9}});
+ const w=new T3.LineSegments(new T3.WireframeGeometry(g),new T3.LineBasicMaterial({color:0xd8bfa5,transparent:true,opacity:.12}));scene.add(w);groups.orb.push(w);reg("Órbita","orbita",w,"orb")}
+/* músculos */
+{const ins=(d,th)=>V(d[0]*12.2*Math.sin(th),d[1]*12.2*Math.sin(th),12.2*Math.cos(th));
+ const cl=z=>{const t=(11.5-z)/47.5;return V(1.5+(AP.x-1.5)*t,1-1*t,z)};
+ const R=[["Recto superior · III par (eleva)",[0,1],1.08],["Recto inferior · III par (deprime)",[0,-1],.98],["Recto medio · III par (aducción)",[-1,0],.93],["Recto lateral · VI par (abducción)",[1,0],1.03]];
+ R.forEach(([lab,d,th])=>{const c=cl(-20);add(tube([V(AP.x+d[0]*1.8,AP.y+d[1]*1.8,AP.z),V(c.x+d[0]*8,c.y+d[1]*8,-20),V(d[0]*12.9,d[1]*12.9,-6),V(d[0]*12.65,d[1]*12.65,1.5),ins(d,th)],.95,60),{sid:"musculos",label:lab,g:"mus",m:{color:0xb2483f,roughness:.6}})});
+ add(tube([V(-9.5,1.8,-34),V(-11,6,-20),V(-11.5,9.5,-4),V(-11.2,10.6,7.5),V(-6,12.4,4.5),V(0,12.7,1),V(5.5,10.4,-3.2)],.65,90),{sid:"musculos",label:"Oblicuo superior · IV par (intorsión)",g:"mus",m:{color:0xc0594c,roughness:.6}});
+ add(new T3.TorusGeometry(.9,.28,8,20),{sid:"musculos",label:"Tróclea (polea del oblicuo superior)",pos:V(-11.2,10.6,7.5),g:"mus",m:{color:0xe8dcc8}});
+ add(tube([V(-9.5,-12.5,8.5),V(-5,-13.8,5),V(1,-13.9,1.5),V(6,-11.2,-2.5),V(8.5,-7.6,-5.3)],.7,60),{sid:"musculos",label:"Oblicuo inferior · III par (extorsión)",g:"mus",m:{color:0xc0594c,roughness:.6}})}
+picks.filter(m=>m.userData.sid==="musculos"&&m.geometry.type==="TubeGeometry").forEach(m=>{const g=m.geometry,uv=g.attributes.uv,n=uv.count,col=[];const ob=/Oblicuo superior/.test(m.userData.label);
+ for(let i=0;i<n;i++){const u=uv.getX(i);let t=0;if(u>.86)t=Math.min(1,(u-.86)/.06);if(u<.05)t=1-u/.05;if(ob&&u>.52&&u<.6)t=1;if(ob&&u>=.6)t=1;col.push(1-t*0,1-t*0,1-t*0);const c=new T3.Color(0xffffff).lerp(new T3.Color(0xf4efe6),t);col[col.length-3]=t?1.9:1;col[col.length-2]=t?2.6:1;col[col.length-1]=t?2.6:1}
+ g.setAttribute("color",new T3.Float32BufferAttribute(col,3));m.material.vertexColors=true;m.material.map=TX.muscle;m.material.color.set(0xffffff);m.material.roughness=.5;m.material.clearcoat=.35;m.material.needsUpdate=true});
+/* vía óptica */
+{const mx=x=>-62-x;const nv=[V(-8,0,-36),V(-14,1,-44),V(-24,2,-50),V(-29,2,-52)];
+ add(tube(nv,1.3,40),{sid:"viaoptica",label:"Nervio óptico intracraneano",g:"via",m:{color:0xf0dfc4}});
+ add(tube(nv.map(p=>V(mx(p.x),p.y,p.z)),1.3,40),{sid:"viaoptica",label:"Nervio óptico contralateral",g:"via",m:{color:0xe6d3b5}});
+ const q=add(new T3.BoxGeometry(6,1.3,3.6),{sid:"viaoptica",label:"Quiasma óptico",pos:V(-31,2,-52.5),g:"via",m:{color:0xf2c14a}});
+ const tr=[V(-29,2,-54),V(-25,2.3,-60),V(-23,2.6,-67)];
+ add(tube(tr,1.0,30),{sid:"viaoptica",label:"Cintilla óptica",g:"via",m:{color:0xf0dfc4}});add(tube(tr.map(p=>V(mx(p.x),p.y,p.z)),1.0,30),{sid:"viaoptica",label:"Cintilla óptica",g:"via",m:{color:0xf0dfc4}});
+ [-23,mx(-23)].forEach(x=>add(new T3.SphereGeometry(1.5,20,14),{sid:"viaoptica",label:"Cuerpo geniculado externo",pos:V(x,2.6,-68),g:"via",m:{color:0xe0703f}}));
+ [[-23,-27],[mx(-23),mx(-27)]].forEach(([x0,x1])=>[-3,0,3].forEach(dy=>add(tube([V(x0,2.6,-69),V((x0+x1)/2+(x0>-31?6:-6),2.6+dy*1.6,-80),V(x1,3+dy,-95)],.45,30),{sid:"viaoptica",label:dy<0?"Radiaciones ópticas (asa temporal)":"Radiaciones ópticas",g:"via",m:{color:0xd9b98f}})));
+ [-27,mx(-27)].forEach(x=>{const m=add(new T3.SphereGeometry(4.5,24,16,0,Math.PI*2,0,Math.PI/2),{sid:"viaoptica",label:"Corteza occipital (cisura calcarina)",pos:V(x,3,-97),g:"via",m:{color:0xc77b6a}});m.rotation.x=-Math.PI/2});
+ const ghost=new T3.Mesh(new T3.SphereGeometry(12,32,20),new T3.MeshBasicMaterial({color:0xd8c8bd,wireframe:true,transparent:true,opacity:.18}));ghost.position.set(-62,0,0);scene.add(ghost);groups.via.push(ghost);reg("Contorno del otro globo","viaoptica",ghost,"via")}
+/* toggles */
+/* ---- piezas: ocultar / aislar / deshacer ---- */
+const gOn={parp:true,mus:true,orb:true,via:false};const hid=new Set();const undo=[];
+const tg={parp:"#tParp",mus:"#tMus",orb:"#tOrb",via:"#tVia"};
+const gName={parp:"Párpados",mus:"Músculos",orb:"Órbita",via:"Vía óptica"};
+function apply(){PARTS.forEach(P=>P.objs.forEach(o=>{const g=o.userData.g;o.visible=!hid.has(P.label)&&(!g||gOn[g])}));renderParts()}
+const vis=(k,v)=>{gOn[k]=v;$(tg[k]).checked=v;apply()};
+Object.entries(tg).forEach(([k,s])=>{$(s).onchange=ev=>vis(k,ev.target.checked)});
+const toast=$("#toast");let tT;
+function avisar(msg,conUndo){toast.innerHTML=esc(msg)+(conUndo?` <button data-pa="undo">Deshacer</button>`:"");toast.hidden=false;clearTimeout(tT);tT=setTimeout(()=>toast.hidden=true,4200)}
+toast.addEventListener("click",ev=>{if(ev.target.closest("[data-pa]"))accion("undo")});
+const snap=()=>{undo.push({h:new Set(hid),g:Object.assign({},gOn)});if(undo.length>60)undo.shift()};
+const gOf=label=>{const P=PARTS.get(label);return P&&P.objs.map(o=>o.userData.g).find(Boolean)};
+function ocultar(labels,msg){labels=labels.filter(l=>!hid.has(l));if(!labels.length)return;snap();labels.forEach(l=>hid.add(l));apply();avisar(msg||`Oculto: ${labels.length>1?labels.length+" piezas":labels[0]}`,1)}
+function mostrar(labels){snap();labels.forEach(l=>{hid.delete(l);const g=gOf(l);if(g&&!gOn[g]){gOn[g]=true;$(tg[g]).checked=true}});apply()}
+function aislar(labels,nombre){snap();hid.clear();PARTS.forEach(P=>{if(!labels.includes(P.label))hid.add(P.label)});labels.forEach(l=>{const g=gOf(l);if(g&&!gOn[g]){gOn[g]=true;$(tg[g]).checked=true}});apply();avisar(`Solo: ${nombre}`,1)}
+function accion(a,arg){
+ if(a==="undo"){const u=undo.pop();if(!u){avisar("No hay nada para deshacer");return}hid.clear();u.h.forEach(l=>hid.add(l));Object.keys(gOn).forEach(k=>{gOn[k]=u.g[k];$(tg[k]).checked=u.g[k]});apply();toast.hidden=true}
+ else if(a==="all"){snap();hid.clear();apply();avisar("Todas las piezas visibles",1)}
+ else if(a==="hide")ocultar([arg]);
+ else if(a==="hideS")ocultar(labsOf(arg),`Oculta: ${E[arg].n}`);
+ else if(a==="solo")aislar([arg],arg);
+ else if(a==="soloS")aislar(labsOf(arg),E[arg].n);
+}
+const labsOf=sid=>[...PARTS.values()].filter(P=>P.sid===sid).map(P=>P.label);
+const SORD=["orbita","parpados","lagrimal","conjuntiva","esclera","cornea","angulo","iris","pupila","ciliar","cristalino","vitreo","retina","vasos","macula","coroides","nervio","musculos","viaoptica"];
+const partsEl=$("#parts");
+function renderParts(){
+ if(partsEl.hidden)return;const nh=hid.size;
+ let h=`<div class="ph"><b>Piezas del modelo</b><input class="pfq" type="search" placeholder="Filtrar piezas (ej. recto, vena)" value="${esc(pf)}" aria-label="Filtrar piezas"><button data-pa="all">Mostrar todo</button><button data-pa="undo">Deshacer</button><button data-pa="close">Cerrar</button></div><div class="pl2">`;
+ SORD.forEach(sid=>{const L=labsOf(sid);if(!L.length)return;const allOn=L.every(l=>!hid.has(l));
+  h+=`<div class="gh" data-gs="${sid}"><input type="checkbox" data-ps="${sid}"${allOn?" checked":""} aria-label="Mostrar ${esc(E[sid].n)}"><span style="flex:1">${esc(E[sid].n)}</span><button data-pa="soloS" data-arg="${sid}" style="all:unset;cursor:pointer;font-size:11.5px;color:#f2e6df;text-transform:none;letter-spacing:0;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:0 8px">solo</button></div>`;
+  L.forEach(l=>{const g=gOf(l),off=hid.has(l),gOff=g&&!gOn[g];h+=`<div class="row${off?" off":""}" data-sid="${sid}" data-t="${esc(norm(l+" "+E[sid].n))}"><label><input type="checkbox" data-pl="${esc(l)}"${off?"":" checked"}>${esc(l)}${gOff&&!off?` <small style="color:#bfa99f">(capa ${gName[g]} apagada)</small>`:""}</label><button data-pa="solo" data-arg="${esc(l)}">solo</button></div>`})});
+ h+=`</div><div class="note">${nh?nh+" pieza"+(nh>1?"s":"")+" oculta"+(nh>1?"s":"")+". ":""}Atajos con el mouse sobre una parte: <kbd>H</kbd> ocultar · <kbd>I</kbd> aislar · <kbd>U</kbd> deshacer · <kbd>M</kbd> mostrar todo.</div>`;
+ const sc=partsEl.querySelector(".pl2");const st=sc?sc.scrollTop:0;partsEl.innerHTML=h;partsEl.querySelector(".pl2").scrollTop=st;filtrarPiezas()}
+let pf="";
+function filtrarPiezas(){const n=norm(pf.trim());const vis={};partsEl.querySelectorAll(".row").forEach(r=>{const ok=!n||r.dataset.t.includes(n);r.hidden=!ok;if(ok)vis[r.dataset.sid]=1});partsEl.querySelectorAll(".gh").forEach(g=>g.hidden=!vis[g.dataset.gs])}
+partsEl.addEventListener("input",ev=>{if(ev.target.classList.contains("pfq")){pf=ev.target.value;filtrarPiezas()}});
+window.__sidDe=l=>{const P=PARTS.get(l);return P&&P.sid};
+window.__verPieza=l=>{if(hid.has(l))mostrar([l]);const g=gOf(l);if(g&&!gOn[g])vis(g,true);const P=PARTS.get(l);if(!P)return;
+ const m=P.objs.find(o=>o.isMesh);if(!m)return;const c0=m.material.emissive&&m.material.emissive.getHex();let n=0;const t=setInterval(()=>{if(m.material.emissive)m.material.emissive.setHex(n%2?0x4a1a06:0xff6a2a);if(++n>5){clearInterval(t);m.material.emissive&&m.material.emissive.setHex(0x4a1a06)}},220)};
+partsEl.addEventListener("change",ev=>{const t=ev.target;if(t.dataset.pl!==undefined){t.checked?mostrar([t.dataset.pl]):ocultar([t.dataset.pl])}else if(t.dataset.ps){const L=labsOf(t.dataset.ps);t.checked?mostrar(L):ocultar(L,`Oculta: ${E[t.dataset.ps].n}`)}});
+partsEl.addEventListener("click",ev=>{const b=ev.target.closest("[data-pa]");if(!b)return;if(b.dataset.pa==="close"){toggleParts(false);return}accion(b.dataset.pa,b.dataset.arg)});
+function toggleParts(on){partsEl.hidden=!on;$("#bParts").setAttribute("aria-expanded",on);$("#bParts").textContent=on?"Piezas ✕":"Piezas";renderParts()}
+$("#bParts").onclick=()=>toggleParts(partsEl.hidden);
+apply();
+const setCut=on=>picks.concat([]).forEach(m=>{if(m.material.userData.clip){m.material.clippingPlanes=on?[cut]:[];m.material.needsUpdate=true}});
+$("#tCorte").onchange=ev=>setCut(ev.target.checked);
+const need={musculos:"mus",orbita:"orb",viaoptica:"via",parpados:"parp",lagrimal:"parp"};
+/* vistas */
+const VIEWS={default:[[0,0,-1],[36,12,26]],orbita:[[-3,0,-10],[44,32,46]],parpados:[[0,0,10],[8,5,42]],lagrimal:[[-3,3,5],[-4,16,44]],conjuntiva:[[0,0,8],[16,8,32]],esclera:[[0,0,0],[30,12,24]],cornea:[[0,0,11],[15,5,26]],angulo:[[5,0,9.5],[18,3,17]],iris:[[0,0,9.5],[7,3,27]],pupila:[[0,0,9.5],[3,1,25]],ciliar:[[4,0,8],[22,4,12]],cristalino:[[0,0,7.6],[20,6,15]],vitreo:[[0,0,-1],[30,8,10]],retina:[[-2,0,-6],[28,6,6]],vasos:[[-3,0,-9],[19,4,6]],macula:[[-1,0,-10.5],[12,2,3]],coroides:[[0,0,-4],[26,10,-4]],nervio:[[-5,0,-20],[22,16,-12]],viaoptica:[[-31,0,-45],[-6,115,40]],musculos:[[-2,2,-10],[32,34,30]]};
+let anim=null;
+go=id=>{const v=VIEWS[id]||VIEWS.default;const k=need[id];if(k&&!gOn[k])vis(k,true);{const L=labsOf(id).filter(l=>hid.has(l));if(L.length){L.forEach(l=>hid.delete(l));apply()}}
+ if(["retina","vasos","macula","coroides","vitreo","ciliar","cristalino","angulo","nervio"].includes(id)&&!$("#tCorte").checked){$("#tCorte").checked=true;setCut(true)}
+ if(["iris","pupila","cornea","cristalino","angulo","ciliar","retina","vasos","macula","coroides","vitreo"].includes(id)&&gOn.parp)vis("parp",false)
+ if(["ciliar","cristalino","retina","vasos","macula","coroides","vitreo","angulo"].includes(id)&&gOn.mus)vis("mus",false)
+ const f1=V(...v[0]),p1=V(...v[1]);if(cam.aspect<1)p1.sub(f1).multiplyScalar(1.5).add(f1);anim={t0:performance.now(),f0:ctl.target.clone(),p0:cam.position.clone(),f1,p1}};
+highlight=id=>{picks.forEach(m=>{const on=id&&m.userData.sid===id;m.material.emissive&&m.material.emissive.setHex(on?0x4a1a06:(m.userData.base||0))})};
+/* picking */
+const ray=new T3.Raycaster(),ptr=new T3.Vector2();let last=null;
+function hits(ev){const r=renderer.domElement.getBoundingClientRect();ptr.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+ const cutOn=$("#tCorte").checked;let h=ray.intersectObjects(picks.filter(m=>m.visible),false).filter(x=>!(cutOn&&x.object.userData.clip&&x.point.x>0.02));
+ const seen=new Set(),out=[];h.forEach(x=>{const k=x.object.userData.sid+"|"+x.object.userData.label;if(!seen.has(k)){seen.add(k);out.push(x)}});
+ return out.filter(x=>!x.object.userData.soft).concat(out.filter(x=>x.object.userData.soft))}
+const tip=$("#tip");let down=null,pinned=null,hov=null;
+function cardHTML(u,next,pin){
+ const t=TIPS[u.label]||{},e=E[u.sid];
+ const src=fuentesDe(u.sid).map(([f,pg])=>`<span class="sb ${f}">${f==="o"?"CTO":SRC[f].n} ${pgTxt(pg).replace("págs. ","").replace("pág. ","p. ")}</span>`).join("");
+ const nx=(XT[u.sid]||[]).length,nq=(PQ[u.sid]||[]).length;
+ return `<div class="th"><b>${esc(u.label)}</b><small>${esc(e.n)} · ${esc(e.u||"")}</small></div><div class="tb">
+ ${t.d?`<p>${t.d}</p>`:`<p>${e.cri||""}</p>`}
+ ${t.k?`<ul>${t.k.map(k=>`<li>${k}</li>`).join("")}</ul>`:""}
+ ${t.p?`<div class="pl"><b>Para el final:</b> ${t.p}</div>`:""}
+ <div class="src">${src}</div>
+ <div style="color:#7a6157;font-size:12px;margin-top:5px">Ficha: ${e.pa?e.pa.length:0} temas de Vitellini${nx?` + ${nx} de otros resúmenes`:""}${nq?` + ${nq} preguntas`:""}</div></div>
+ <div class="ft">${pin?`<button data-ta="hide">Ocultar pieza</button><button data-ta="solo">Aislar</button><button data-ta="hideS">Ocultar ${esc(e.n.split(" ")[0].toLowerCase())}…</button><button class="x" data-ta="close" aria-label="Cerrar">✕</button>${next?`<span style="flex-basis:100%">Tocá de nuevo para ir más adentro: <b>${esc(next)}</b></span>`:""}`
+  :`<span>Clic: ficha completa${next?` · otra vez: <b>${esc(next)}</b>`:""}</span><span><kbd>H</kbd> ocultar <kbd>I</kbd> aislar</span>`}</div>`}
+function placeTip(ev){const r=stage.getBoundingClientRect();let x=ev.clientX-r.left+16,y=ev.clientY-r.top+16;const w=tip.offsetWidth,h=tip.offsetHeight;
+ if(x+w>r.width-8)x=ev.clientX-r.left-w-16;if(y+h>r.height-8)y=Math.max(8,r.height-h-8);tip.style.left=Math.max(8,x)+"px";tip.style.top=y+"px"}
+function showTip(ev,u,next,pin){tip.innerHTML=cardHTML(u,next,pin);tip.classList.toggle("pin",!!pin);tip.hidden=false;placeTip(ev)}
+function closeTip(){pinned=null;tip.hidden=true;tip.classList.remove("pin")}
+tip.addEventListener("click",ev=>{const b=ev.target.closest("[data-ta]");if(!b||!pinned)return;const a=b.dataset.ta,u=pinned;
+ if(a==="close")return closeTip();
+ if(a==="hide"){ocultar([u.label]);closeTip()}else if(a==="solo"){aislar([u.label],u.label);closeTip()}else if(a==="hideS"){accion("hideS",u.sid);closeTip()}});
+renderer.domElement.addEventListener("pointerdown",ev=>{down=[ev.clientX,ev.clientY]});
+renderer.domElement.addEventListener("pointerup",ev=>{if(!down||Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>6){if(pinned)closeTip();return}
+ const h=hits(ev);if(!h.length){closeTip();last=null;return}let i=0;
+ if(last&&Math.hypot(ev.clientX-last.x,ev.clientY-last.y)<14){i=(last.i+1)%h.length}
+ last={x:ev.clientX,y:ev.clientY,i};const o=h[i].object.userData;ficha(o.sid);
+ pinned=o;showTip(ev,o,h.length>1?h[(i+1)%h.length].object.userData.label:null,true)});
+renderer.domElement.addEventListener("pointermove",ev=>{if(ev.pointerType!=="mouse"||ev.buttons)return;const h=hits(ev);
+ hov=h.length?h[0].object.userData:null;if(pinned)return;
+ if(h.length){if(!tip.hidden&&tip.dataset.k===hov.label){placeTip(ev);return}tip.dataset.k=hov.label;showTip(ev,hov,h.length>1?h[1].object.userData.label:null,false)}else{tip.hidden=true;tip.dataset.k=""}});
+renderer.domElement.addEventListener("pointerleave",()=>{hov=null;if(!pinned)tip.hidden=true});
+document.addEventListener("keydown",ev=>{if(!$("#lector").hidden||ev.ctrlKey&&ev.key!=="z"||ev.metaKey||ev.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ const k=ev.key.toLowerCase(),u=hov||pinned;
+ if(k==="h"&&u){ocultar([u.label]);closeTip();tip.hidden=true}
+ else if(k==="i"&&u){aislar([u.label],u.label);closeTip()}
+ else if(k==="u"||(ev.ctrlKey&&k==="z")){ev.preventDefault();accion("undo")}
+ else if(k==="m")accion("all")
+ else if(k==="escape"&&pinned)closeTip()});
+/* recorrido */
+const step=d=>{let i=RECORRIDO.indexOf(sel);i=i<0?(d>0?0:RECORRIDO.length-1):(i+d+RECORRIDO.length)%RECORRIDO.length;ficha(RECORRIDO[i])};
+$("#tNext").onclick=()=>step(1);$("#tPrev").onclick=()=>step(-1);
+/* loop */
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+new ResizeObserver(size).observe(stage);size();
+if(cam.aspect<1)cam.position.sub(ctl.target).multiplyScalar(1.5).add(ctl.target);
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+renderer.setAnimationLoop(now=>{if(anim){const t=Math.min(1,(now-anim.t0)/800),e=ease(t);ctl.target.lerpVectors(anim.f0,anim.f1,e);cam.position.lerpVectors(anim.p0,anim.p1,e);if(t>=1)anim=null}ctl.update();renderer.render(scene,cam)});
+$("#load").remove();
+}
+/* arranque */
+const h=location.hash.match(/^#e-([a-z0-9]+)/);if(h&&E[h[1]])ficha(h[1]);else inicio();
+}
+</script>
