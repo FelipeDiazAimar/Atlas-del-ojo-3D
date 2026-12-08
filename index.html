@@ -115,6 +115,40 @@ svg.i{width:1em;height:1em;flex:none;vertical-align:-.15em;fill:none;stroke:curr
 .tog label svg.i{opacity:.85}
 .parts .ph button,.parts .row button{display:inline-flex;align-items:center;gap:4px}
 h3 svg.i{color:var(--acc);margin-right:4px}
+/* patologías y examen */
+.tog .pz.alt{background:rgba(20,10,8,.72);color:#f2e6df;border:1px solid rgba(255,255,255,.18);display:inline-flex;align-items:center;gap:6px}
+.tog .pz.alt.on,.tog .pz.alt:hover{border-color:#ff7d4f;color:#ffb08f}
+.patb{display:block;width:100%;text-align:left;background:none;border:0;color:#f2e6df;border-radius:8px;padding:7px 9px;font-size:13.5px}
+.patb:hover{background:rgba(255,255,255,.07)}.patb.on{background:#ff7d4f;color:#1a0d08;font-weight:700}
+.parts .ph button:disabled{opacity:.4;cursor:default}
+.patcard{position:absolute;right:12px;top:58px;z-index:3;width:min(320px,calc(100% - 24px));background:#fff8f4;color:#1d1411;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13px;line-height:1.45;overflow:hidden}
+.patcard .pch{display:flex;align-items:center;gap:8px;background:#2a1611;color:#fff3ec;padding:9px 10px 9px 12px}
+.patcard .pch b{flex:1;font-family:Archivo,Inter;font-size:15px}.patcard .pch svg{color:#ffb08f}
+.patcard .pch button{background:none;border:0;color:#fff3ec;display:grid;place-items:center;width:30px;height:30px;border-radius:50%}
+.patcard ul{margin:8px 12px 6px 14px;padding-left:14px}.patcard li{margin:2px 0}
+.patcard .pl{background:#fff0cf;border-left:3px solid #d49a00;padding:6px 8px;border-radius:0 6px 6px 0;margin:6px 12px}
+.patcard .pcb{display:flex;gap:6px;padding:6px 12px 10px}
+.patcard .pcb button,.exam .exb button,.exam .exo button{display:inline-flex;align-items:center;gap:5px;border:1px solid #e3cfc4;background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;min-height:32px;color:#1d1411}
+.patcard .pcb button:hover,.exam button:hover:not(:disabled){border-color:#c9441b;color:#c9441b}
+.exam{position:absolute;right:12px;top:58px;z-index:4;width:min(440px,calc(100% - 24px));background:#fff8f4;color:#1d1411;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:14px;overflow:hidden}
+.exam .exh{display:flex;align-items:center;gap:8px;background:#2a1611;color:#fff3ec;padding:9px 10px 9px 14px}
+.exam .exh b{font-family:Archivo,Inter;font-size:15.5px}.exam .exh span{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:#ffb08f;font-weight:600}
+.exam .exh button{background:none;border:0;color:#fff3ec;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.exam .exh b+button{margin-left:auto}
+.exam .exq{margin:10px 14px 4px;font-size:15.5px}.exam .exs{margin:6px 14px;color:#7a6157;font-size:13px}
+.exam .exb,.exam .exo{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 12px}
+.exam .exo button{flex:1 1 45%;justify-content:center;text-align:center;border-radius:10px;min-height:40px}
+.exam .exo button.bien{background:#e3f6ea;border-color:#2f9b5a;color:#1f6d3e;font-weight:700}.exam .exo button.malo{background:#fde7e4;border-color:#c9441b;color:#8a2b0f}
+.exam button.pri{background:#c9441b;border-color:#c9441b;color:#fff}
+.exam button.pri:hover{color:#fff!important}
+.exam .exok,.exam .exno{display:flex;align-items:center;gap:6px;margin:0 14px;font-weight:700}.exam .exok{color:#1f6d3e}.exam .exno{color:#8a2b0f}
+.exam .exans{flex-basis:100%;background:#fff0cf;border-left:3px solid #d49a00;padding:7px 9px;border-radius:0 6px 6px 0;font-weight:600}
+.exam .exm{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px 14px}
+.exam .exm button{text-align:left;border:1px solid #e3cfc4;background:#fff;border-radius:12px;padding:10px 12px;color:#1d1411}
+.exam .exm button:hover{border-color:#c9441b}.exam .exm small{display:block;color:#7a6157;font-size:12px;margin-top:2px}
+.exam .exl{padding:4px 14px 8px;max-height:200px;overflow-y:auto}.exam .exl button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #f0e1d8;padding:6px 2px;color:#1d1411}
+.exam .exl small{display:block;color:#7a6157}.exam .lnk{background:none;border:0;color:#2342b8;text-decoration:underline;padding:0;font-size:inherit}
+@media(max-width:860px){.patcard{top:auto;bottom:100px;max-height:45%;overflow-y:auto}.exam{top:8px}.exam .exm{grid-template-columns:1fr}}
 /* marcador 3D */
 .mk{position:absolute;left:0;top:0;z-index:2;pointer-events:none;transform:translate(-50%,-50%)}
 .mk i{display:block;width:16px;height:16px;border-radius:50%;background:#ff7d4f;border:2px solid #fff;box-shadow:0 0 0 0 rgba(255,125,79,.7);animation:mkp 1.6s infinite}
@@ -238,11 +272,16 @@ body.np .panel{display:none}
    <label><input type="checkbox" data-ic2="orbit" id="tOrb" checked>Órbita</label>
    <label><input type="checkbox" data-ic2="route" id="tVia">Vía óptica</label>
    <button class="pz" id="bParts" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg><span>Piezas</span></button>
+   <button class="pz alt" id="bPat"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Patologías</button>
+   <button class="pz alt" id="bExam"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>Examen</button>
   </div>
   <div class="parts" id="parts" hidden></div>
+  <div class="parts" id="pats" hidden></div>
+  <div class="patcard" id="patcard" hidden></div>
+  <div class="exam" id="exam" hidden></div>
   <div class="toast" id="toast" hidden></div>
   <div class="ubar" id="ubar"><button id="bUndo" disabled title="Deshacer lo último que quitaste (U)"></button><button id="bAll" disabled title="Volver a mostrar todo lo que quitaste (M)"></button></div>
-  <div class="hint" id="hint">Arrastrá para rotar, pellizcá o usá la rueda para acercar. Pasá el mouse para ver la tarjeta de cada parte; tocá para fijarla y abrir la ficha, y tocá de nuevo para ir más adentro. Con «Piezas» ocultás o aislás partes. Modelo: ojo izquierdo.</div>
+  <div class="hint" id="hint">Arrastrá para rotar, pellizcá o usá la rueda para acercar. Pasá el mouse para ver la tarjeta de cada parte; tocá para fijarla y abrir la ficha, y tocá de nuevo para ir más adentro. Con «Piezas» ocultás o aislás partes; en el celular, mantené apretado para quitar. Modelo: ojo izquierdo.</div>
   <div class="tip" id="tip" hidden></div>
   <div class="mk" id="mk" hidden><i></i><span></span></div>
   <button class="pbtn" id="bPanel2" hidden></button>
@@ -614,10 +653,10 @@ function lidLayer(up,off,tmax,xr,label,mo){const P=[],I=[],U=[],nx=36,ny=10;cons
  add(tube([V(-14.7,-1.8,5.6),V(-15,-8,4.6),V(-15.2,-15,3.2)],.75,24),{sid:"lagrimal",label:"Conducto nasolagrimal",m:{color:0xc89ad6}})}
 /* órbita */
 {const rc=V(1.5,1,11.5),nr=26,ns=56,P=[],I=[];for(let i=0;i<=nr;i++){const t=i/nr;const c=rc.clone().lerp(AP,t);const s=Math.pow(1-t,.75)+.04;for(let j=0;j<=ns;j++){const a=j/ns*Math.PI*2;const k=1+.08*Math.cos(4*a);P.push(c.x+23*s*Math.cos(a)*k,c.y+20*s*Math.sin(a)*k,c.z)}}
- for(let i=0;i<nr;i++)for(let j=0;j<ns;j++){const a=i*(ns+1)+j,b=a+ns+1;I.push(a,b,a+1,b,b+1,a+1)}
+ const IS=[[],[],[],[]];for(let i=0;i<nr;i++)for(let j=0;j<ns;j++){const a=i*(ns+1)+j,b=a+ns+1;const an=(j+.5)/ns*360;const k=an<45||an>=315?0:an<135?1:an<225?2:3;IS[k].push(a,b,a+1,b,b+1,a+1);I.push(a,b,a+1,b,b+1,a+1)}
  const g=new T3.BufferGeometry();g.setAttribute("position",new T3.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
- const m=add(g,{sid:"orbita",soft:1,g:"orb",m:{map:TX.bone,transparent:true,opacity:.32,depthWrite:false,side:T3.BackSide,roughness:.9}});
- const w=new T3.LineSegments(new T3.WireframeGeometry(g),new T3.LineBasicMaterial({color:0xd8bfa5,transparent:true,opacity:.12}));scene.add(w);groups.orb.push(w);reg("Órbita","orbita",w,"orb")}
+ [["Pared lateral (cigomático y esfenoides)",0xffffff],["Techo de la órbita (frontal)",0xfff4e8],["Pared medial (lámina papirácea)",0xf4ecff],["Piso de la órbita (maxilar)",0xeaf6ff]].forEach(([lab,col],k)=>{const gw=new T3.BufferGeometry();gw.setAttribute("position",g.getAttribute("position"));gw.setAttribute("normal",g.getAttribute("normal"));gw.setIndex(IS[k]);add(gw,{sid:"orbita",label:lab,soft:1,g:"orb",m:{map:TX.bone,color:col,transparent:true,opacity:.32,depthWrite:false,side:T3.BackSide,roughness:.9}})});
+ const w=new T3.LineSegments(new T3.WireframeGeometry(g),new T3.LineBasicMaterial({color:0xd8bfa5,transparent:true,opacity:.12}));scene.add(w);groups.orb.push(w);reg("Órbita (contorno)","orbita",w,"orb")}
 /* músculos */
 {const ins=(d,th)=>V(d[0]*12.2*Math.sin(th),d[1]*12.2*Math.sin(th),12.2*Math.cos(th));
  const cl=z=>{const t=(11.5-z)/47.5;return V(1.5+(AP.x-1.5)*t,1-1*t,z)};
@@ -684,6 +723,28 @@ add(tube([V(1.3,12.4,7.2),V(1.3,10.9,8.7),V(1.3,9.8,9.6)],.22,20),{sid:"parpados
  [[-11.6,.5],[-11.6,-.3]].forEach(([x,y])=>add(new T3.SphereGeometry(.34,14,10),{sid:"lagrimal",label:"Puntos lagrimales",pos:V(x,y,zl(x,y)+.05),m:{color:0x3a1a20,roughness:.4}}));
  const m=add(new T3.SphereGeometry(1,20,14),{sid:"lagrimal",label:"Glándula lagrimal · porción palpebral",pos:V(8.6,7.6,8.6),m:{color:0xf3b9c4,roughness:.5}});m.scale.set(2,1,1.2);m.rotation.z=-.5;
  const c=add(new T3.SphereGeometry(1,18,12),{sid:"conjuntiva",label:"Carúncula y pliegue semilunar",pos:V(-11.3,.1,7.4),m:{color:0xe48a8a,roughness:.35,clearcoat:.6}});c.scale.set(.9,.75,.55)}
+/* ---- capas de retina y coroides (ventana histológica escalonada, cerca del borde del corte) ---- */
+{const win=(r,t0,t1,p0,p1,lab,sid,col)=>{const g=new T3.SphereGeometry(r,28,18,p0,p1-p0,t0,t1-t0);g.rotateX(Math.PI/2);return add(g,{sid,label:lab,clip:1,m:{color:col,roughness:.6}})};
+ const L=[[11.36,"Coriocapilar","coroides",0xa82a2a],[11.28,"Membrana de Bruch","coroides",0xe6d7c4],[11.2,"Fotorreceptores (conos y bastones)","retina",0x9a4a74],[11.1,"Capas nucleares y plexiformes","retina",0xc98a6a],[10.98,"Células ganglionares","retina",0xe7b87a],[10.86,"Capa de fibras nerviosas","retina",0xf3e6c8]];
+ L.forEach(([r,lab,sid,col],k)=>win(r,1.78+k*.07,2.42,.95+k*.07,1.56,lab,sid,col))}
+/* ---- nervios de la órbita ---- */
+{const N=(pts,r,lab,sid,col)=>add(tube(pts,r,50),{sid,label:lab,m:{color:col||0xf3dc8a,roughness:.45,clearcoat:.3}});
+ const gc=add(new T3.SphereGeometry(.75,16,12),{sid:"pupila",label:"Ganglio ciliar",pos:V(-4.3,-.2,-27),m:{color:0xf0cf6a,roughness:.4}});gc.scale.set(1,.8,1.5);
+ const n=papP.clone().normalize(),u=V(0,1,0),w=new T3.Vector3().crossVectors(n,u).normalize();
+ [0,1,2,3].forEach(k=>{const a=k/4*Math.PI*2+.8,d=u.clone().multiplyScalar(Math.cos(a)).add(w.clone().multiplyScalar(Math.sin(a)));const S=n.clone().multiplyScalar(12.05).add(d.clone().multiplyScalar(2.6));
+  N([V(-4.3,-.2,-26),V(-4.2+d.x*1.2,d.y*1.5,-20),S.clone().add(n.clone().multiplyScalar(1.2)),S],.1,"Nervios ciliares cortos","pupila")});
+ N([V(-10,3.6,-44),V(-8,3.8,-33),V(-9.5,3.9,-22),V(-12,3.2,-10),V(-13.2,2,0)],.2,"Nervio nasociliar (V1)","orbita");
+ [1,-1].forEach(sg=>{const S=n.clone().multiplyScalar(12).add(w.clone().multiplyScalar(3.8*sg)).normalize().multiplyScalar(12.05);N([V(-8.6,3.8,-30),V(-6.5,2.2,-22),S.clone().multiplyScalar(1.15),S],.08,"Nervios ciliares largos","orbita")});
+ N([V(-12,-1.6,-47),V(-8.6,-1.9,-35),V(-6,-1.2,-29),V(-4.6,-.6,-27.4)],.26,"III par (oculomotor)","musculos");
+ N([V(-8.6,-1.9,-35),V(-5,-4.5,-26),V(-1.5,-7.5,-18)],.16,"III par (oculomotor)","musculos");
+ N([V(-11.5,5,-46),V(-10,5.5,-36),V(-10.8,7.2,-28)],.12,"IV par (troclear)","musculos");
+ N([V(-11.5,-2.8,-46),V(-8,-1.6,-38),V(-3,-.5,-29),V(1,.3,-24)],.18,"VI par (abducens)","musculos")}
+/* ---- agujeros de la órbita ---- */
+{const hole=(lab,pos,sx,sy,rz)=>{const m=add(new T3.CircleGeometry(1,28),{sid:"orbita",label:lab,g:"orb",pos,m:{color:0x1a0c08,roughness:.9,transparent:true,opacity:.85,depthWrite:false}});m.scale.set(sx,sy,1);m.rotation.z=rz||0;return m};
+ add(new T3.TorusGeometry(1.9,.3,8,32),{sid:"orbita",label:"Canal óptico",g:"orb",pos:V(-8.2,0,-37.4),m:{color:0xd8c6aa,roughness:.8}});
+ hole("Fisura orbitaria superior",V(-4.6,3.6,-34),2.6,.55,-.55);
+ hole("Fisura orbitaria inferior",V(-2.6,-4.2,-31),3.2,.5,.35);
+ add(new T3.TorusGeometry(.7,.22,8,24),{sid:"orbita",label:"Escotadura supraorbitaria",g:"orb",pos:V(-4,20.4,11.3),m:{color:0xd8c6aa,roughness:.8}})}
 /* toggles */
 /* ---- piezas: ocultar / aislar / deshacer ---- */
 const gOn={parp:true,mus:true,orb:true,via:false};const hid=new Set();const undo=[];
@@ -733,14 +794,14 @@ partsEl.addEventListener("click",ev=>{const b=ev.target.closest("[data-pa]");if(
 function toggleParts(on){partsEl.hidden=!on;$("#bParts").setAttribute("aria-expanded",on);$("#bParts span").textContent=on?"Piezas ✕":"Piezas";renderParts()}
 $("#bParts").onclick=()=>toggleParts(partsEl.hidden);
 apply();
-const setCut=on=>picks.concat([]).forEach(m=>{if(m.material.userData.clip){m.material.clippingPlanes=on?[m.material.userData.cp||cut]:[];m.material.needsUpdate=true}});
+const setCut=on=>{picks.concat([]).forEach(m=>{if(m.material.userData.clip){m.material.clippingPlanes=on?[m.material.userData.cp||cut]:[];m.material.needsUpdate=true}});(window.__patTmp||[]).forEach(m=>{m.material.clippingPlanes=on?[cut]:[];m.material.needsUpdate=true})};
 $("#tCorte").onchange=ev=>setCut(ev.target.checked);
 const need={musculos:"mus",orbita:"orb",viaoptica:"via",parpados:"parp",lagrimal:"parp"};
 /* vistas */
 const VIEWS={default:[[0,0,-1],[36,12,26]],orbita:[[-3,0,-10],[44,32,46]],parpados:[[0,0,10],[8,5,42]],lagrimal:[[-3,3,5],[-4,16,44]],conjuntiva:[[0,0,8],[16,8,32]],esclera:[[0,0,0],[30,12,24]],cornea:[[0,0,11],[16,4,17]],angulo:[[5,0,9.5],[18,3,17]],iris:[[0,0,9.5],[7,3,27]],pupila:[[0,0,9.5],[3,1,25]],ciliar:[[4,0,8],[22,4,12]],cristalino:[[0,0,7.4],[19,3,5]],vitreo:[[0,0,-1],[30,8,10]],retina:[[-2,0,-6],[28,6,6]],vasos:[[-3,0,-9],[19,4,6]],macula:[[-1,0,-10.5],[12,2,3]],coroides:[[0,0,-4],[26,10,-4]],nervio:[[-5,0,-20],[22,16,-12]],viaoptica:[[-31,0,-45],[-6,115,40]],musculos:[[-2,2,-10],[32,34,30]]};
 let anim=null,pend=null;
 /* quita las piezas que tapan lo buscado (desde la cámara) y avisa */
-function revelar(labels,nombre){pend={labels,nombre,t:performance.now()}}
+function revelar(labels,nombre,cb){pend={labels,nombre,cb,t:performance.now()}}
 function hacerRevelar({labels,nombre}){
  const tgt=new Set(labels);const meshes=[];labels.forEach(l=>{const P=PARTS.get(l);if(P)P.objs.forEach(o=>{if(o.isMesh&&o.visible)meshes.push(o)})});if(!meshes.length)return;
  const step=Math.max(1,Math.ceil(meshes.length/24));const cutOn=$("#tCorte").checked;const cnt=new Map();let n=0;const v=new T3.Vector3(),dir=new T3.Vector3();
@@ -754,7 +815,7 @@ function hacerRevelar({labels,nombre}){
  ray.far=Infinity;if(!n)return;
  const quitar=[...cnt.entries()].filter(([,c])=>c/n>=.25).sort((a,b)=>b[1]-a[1]).map(([l])=>l);
  if(!quitar.length)return;snap();quitar.forEach(l=>hid.add(l));apply();
- avisar(`Para ver ${nombre} quité: ${quitar.slice(0,4).join(", ")}${quitar.length>4?` y ${quitar.length-4} más`:""}`,1);clearTimeout(tT);tT=setTimeout(()=>toast.hidden=true,7000)}
+ avisar(nombre.startsWith("la parte")?`Quité ${quitar.length} pieza${quitar.length>1?"s":""} que tapaba${quitar.length>1?"n":""} la parte`:`Para ver ${nombre} quité: ${quitar.slice(0,4).join(", ")}${quitar.length>4?` y ${quitar.length-4} más`:""}`,1);clearTimeout(tT);tT=setTimeout(()=>toast.hidden=true,7000)}
 window.__revelar=(labels,nombre)=>revelar(labels,nombre);
 window.__revelarSid=sid=>{const L=labsOf(sid);if(L.length&&E[sid])revelar(L,E[sid].n)};
 go=id=>{const v=VIEWS[id]||VIEWS.default;const k=need[id];if(k&&!gOn[k])vis(k,true);{const L=labsOf(id).filter(l=>hid.has(l));if(L.length){L.forEach(l=>hid.delete(l));apply()}}
@@ -798,15 +859,17 @@ tip.addEventListener("click",ev=>{const b=ev.target.closest("[data-ta]");if(!b||
  if(a==="close")return closeTip();
  if(a==="hide"){ocultar([u.label]);closeTip()}else if(a==="solo"){aislar([u.label],u.label);closeTip()}else if(a==="hideS"){accion("hideS",u.sid);closeTip()}});
 renderer.domElement.addEventListener("pointerdown",ev=>{down=[ev.clientX,ev.clientY]});
-renderer.domElement.addEventListener("contextmenu",ev=>{ev.preventDefault();if(down&&Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>6)return;
+renderer.domElement.addEventListener("contextmenu",ev=>{ev.preventDefault();if(performance.now()-lastTouch<1500)return;if(exam&&exam.q&&exam.q.tipo==="quees"){const hh=hits(ev);if(hh.length&&hh[0].object.userData.label===exam.q.l)return}if(down&&Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>6)return;
  const h=hits(ev);if(!h.length)return;const l=h[0].object.userData.label;ocultar([l]);if(pinned&&pinned.label===l)closeTip();if(selL===l)marcar(null);hovL=null;hov=null;tip.hidden=true;paint()});
 renderer.domElement.addEventListener("pointerup",ev=>{if(ev.button!==0)return;if(!down||Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>6){if(pinned)closeTip();return}
- const h=hits(ev);if(!h.length){closeTip();last=null;marcar(null);return}let i=0;
+ if(lpFired){lpFired=false;return}
+ const h=hits(ev);if(exam&&exam.q){if(exam.q.tipo==="senal")examClick(h);return}
+ if(!h.length){closeTip();last=null;marcar(null);return}let i=0;
  if(last&&Math.hypot(ev.clientX-last.x,ev.clientY-last.y)<14){i=(last.i+1)%h.length}
  last={x:ev.clientX,y:ev.clientY,i};const o=h[i].object.userData;ficha(o.sid);
  marcar(h[i].point,o.label);pinned=o;showTip(ev,o,h.length>1?h[(i+1)%h.length].object.userData.label:null,true)});
 renderer.domElement.addEventListener("pointermove",ev=>{if(ev.pointerType!=="mouse"||ev.buttons)return;const h=hits(ev);
- hov=h.length?h[0].object.userData:null;const nl=hov?hov.label:null;if(nl!==hovL){hovL=nl;paint()}renderer.domElement.style.cursor=hov?"pointer":"";if(pinned)return;
+ hov=h.length?h[0].object.userData:null;const nl=hov?hov.label:null;if(nl!==hovL){hovL=nl;paint()}renderer.domElement.style.cursor=hov?"pointer":"";if(pinned||(exam&&exam.q))return;
  if(h.length){if(!tip.hidden&&tip.dataset.k===hov.label){placeTip(ev);return}tip.dataset.k=hov.label;showTip(ev,hov,h.length>1?h[1].object.userData.label:null,false)}else{tip.hidden=true;tip.dataset.k=""}});
 renderer.domElement.addEventListener("pointerleave",()=>{hov=null;if(hovL){hovL=null;paint()}if(!pinned)tip.hidden=true});
 document.addEventListener("keydown",ev=>{if(!$("#lector").hidden||ev.ctrlKey&&ev.key!=="z"||ev.metaKey||ev.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
@@ -816,6 +879,145 @@ document.addEventListener("keydown",ev=>{if(!$("#lector").hidden||ev.ctrlKey&&ev
  else if(k==="u"||(ev.ctrlKey&&k==="z")){ev.preventDefault();accion("undo")}
  else if(k==="m")accion("all")
  else if(k==="escape"&&pinned)closeTip()});
+/* =========================================================
+   PATOLOGÍAS SOBRE EL MODELO
+   ========================================================= */
+const PAT={act:null,tmp:[],und:[]};window.__patTmp=PAT.tmp;
+VIEWS.papila=[[-3.4,.2,-10.4],[10,3,-2]];VIEWS.fondo=[[-1.6,0,-11],[.6,.3,1.5]];VIEWS.dr=[[-2,3,-3],[24,7,4]];
+function tw(label,o){const P=PARTS.get(label);if(!P)return;P.objs.forEach(m=>{if(!m.isMesh)return;const u=m.userData,mt=m.material;
+ if(mt.color&&u.c0===undefined)u.c0=mt.color.getHex();PAT.und.push({m,c0:u.c0,op0:u.op0,op:mt.opacity,tr:mt.transparent,dw:mt.depthWrite,sc:m.scale.clone(),base:u.base});
+ if(o.c!==undefined)u.c0=o.c;if(o.op!==undefined){mt.transparent=o.op<1;mt.opacity=o.op;u.op0=o.op;mt.depthWrite=o.op>=.9;mt.needsUpdate=true}
+ if(o.s)m.scale.multiplyScalar(o.s);if(o.em!==undefined)u.base=o.em});paint()}
+function tm(geo,mo,pos){const m=new T3.Mesh(geo,new T3.MeshPhysicalMaterial(Object.assign({roughness:.5,side:T3.DoubleSide},mo)));if(pos)m.position.copy(pos);if($("#tCorte").checked)m.material.clippingPlanes=[cut];scene.add(m);PAT.tmp.push(m);return m}
+function spot(x,y,r,col,op,sx,rot,R){const m=tm(new T3.CircleGeometry(r,18),{color:col,transparent:op<1,opacity:op,depthWrite:false,roughness:.6},onS(x,y,R||11.26));m.lookAt(0,0,0);if(sx){m.rotateZ(rot||0);m.scale.set(1,sx,1)}return m}
+function patOff(){PAT.tmp.splice(0).forEach(m=>{scene.remove(m);m.geometry.dispose();m.material.dispose()});
+ PAT.und.reverse().forEach(r=>{const u=r.m.userData,mt=r.m.material;u.c0=r.c0;u.op0=r.op0;mt.opacity=r.op;mt.transparent=r.tr;mt.depthWrite=r.dw;mt.needsUpdate=true;r.m.scale.copy(r.sc);u.base=r.base});PAT.und.length=0;
+ PAT.act=null;$("#patcard").hidden=true;paint();renderPats()}
+const rr=()=>rnd();
+const lensBack=7.35-2.0;
+function hipoShape(yl,R){const xw=Math.sqrt(R*R-yl*yl),s=new T3.Shape();s.moveTo(-xw,yl);s.lineTo(xw,yl);s.absarc(0,0,R,Math.atan2(yl,xw),Math.atan2(yl,-xw),true);return new T3.ExtrudeGeometry(s,{depth:1.1,bevelEnabled:false,curveSegments:24})}
+const PATS=[
+{id:"catnuc",g:"Cristalino",n:"Catarata nuclear",sid:"cristalino",v:"cristalino",on(){tw("Núcleo del cristalino",{c:0x8a4e12,op:1});tw("Núcleo embrionario",{c:0x5e300a});tw("Corteza del cristalino",{c:0xf0d58e,op:.6})},
+ k:["Núcleo amarillo-marrón y opaco","Miopía de índice: «segunda vista» para leer","Colores apagados, sobre todo los azules","Evolución lenta, bilateral"],p:"La más frecuente es la cortico-nuclear senil. Se opera por necesidad visual (facoemulsificación + LIO)."},
+{id:"catcor",g:"Cristalino",n:"Catarata cortical",sid:"cristalino",v:"cristalino",on(){
+  const t=ctex(512,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle="rgba(255,255,255,.95)";for(let k=0;k<18;k++){const cx=k/18*w+rr()*10,dw=8+rr()*10,a=.12+rr()*.14;x.beginPath();x.moveTo(cx,h*a);x.lineTo(cx+dw,h*.5);x.lineTo(cx,h*(1-a));x.lineTo(cx-dw,h*.5);x.closePath();x.fill()}});
+  const g=new T3.SphereGeometry(1,64,32);g.rotateX(Math.PI/2);const m=tm(g,{map:t,transparent:true,depthWrite:false,roughness:.4},V(0,0,7.35));m.scale.set(4.22,4.22,1.84)},
+ k:["Cuñas blancas de la periferia al centro","«Rayos de bicicleta» en retroiluminación","Encandilamiento con los faros de noche"],p:"Pregunta típica: cortical = cuñas periféricas; nuclear = miopía de índice; subcapsular posterior = la que más baja la visión."},
+{id:"catsp",g:"Cristalino",n:"Catarata subcapsular posterior",sid:"cristalino",v:"cristalino",on(){
+  tm(new T3.CircleGeometry(1.7,40),{color:0xf6ecd2,transparent:true,opacity:.95,roughness:.3},V(0,0,lensBack+.12));tw("Cápsula posterior del cristalino",{c:0xffe9b8,op:.5})},
+ k:["Placa granular en el polo posterior","Empeora con luz intensa (miosis) y de cerca","Causas: corticoides, diabetes, radiación, uveítis"],p:"Paciente asmático con corticoides crónicos → catarata subcapsular posterior. Es la que más disminuye la visión."},
+{id:"glacr",g:"Glaucoma y nervio óptico",n:"Glaucoma crónico: excavación",sid:"nervio",v:"fondo",f:1,on(){tw("Excavación papilar",{op:1,c:0xfff6e6,s:2.3});tw("Papila (disco óptico)",{c:0xffe4cc})},
+ k:["Excavación agrandada y vertical (C/D ≥0,6)","Anillo neurorretiniano adelgazado","Asimetría entre ojos >0,2","Pérdida de campo periférico; la AV se conserva hasta el final"],p:"Ángulo abierto: asintomático («ladrón silencioso»). Tto: prostaglandinas (latanoprost) de primera línea."},
+{id:"glaag",g:"Glaucoma y nervio óptico",n:"Glaucoma agudo (cierre angular)",sid:"angulo",v:"cornea",on(){tw("Epitelio corneal",{c:0xdfe9ef,op:.7});tw("Estroma corneal",{c:0xd2dfe6,op:.55});tw("Limbo esclerocorneal",{c:0x8a1f4a,em:0x5a0a2a});tw("Conjuntiva",{c:0xd43a46,op:.38});tw("Trabeculado",{c:0x3a2418})},
+ k:["Edema corneal (córnea turbia, halos)","Inyección ciliar","Pupila en midriasis media arreactiva","Dolor intenso, náuseas y vómitos; PIO >30–40 mmHg"],p:"Urgencia: acetazolamida/manitol + pilocarpina; definitivo: iridotomía láser (y profiláctica en el otro ojo)."},
+{id:"papil",g:"Glaucoma y nervio óptico",n:"Papiledema",sid:"nervio",v:"fondo",f:1,on(){
+  const g=new T3.SphereGeometry(1.75,32,16,0,Math.PI*2,0,Math.PI/2);g.rotateX(Math.PI/2);const m=tm(g,{color:0xf0a888,roughness:.6},papP.clone().multiplyScalar(.995));m.lookAt(0,0,0);m.scale.z=.45;
+  for(let k=0;k<9;k++){const a=k/9*6.28+rr()*.4,r=1.9+rr()*.5;spot(-3.6+Math.cos(a)*r,.2+Math.sin(a)*r,.3,0xa0101a,.9,.3,a)}},
+ k:["Papila elevada, bordes borrosos","Hemorragias peripapilares en llama","Bilateral, AV conservada al inicio","Fotomotor normal"],p:"Papiledema = edema de papila por HTE: cefalea que empeora con la tos, VI par; TC/RMN y punción lumbar. El glaucoma agudo no da papiledema."},
+{id:"oac",g:"Retina y vasos",n:"Oclusión de la arteria central (rojo cereza)",sid:"vasos",v:"fondo",f:1,on(){tw("Retina",{c:0xffffff,em:0x6a5a54});tw("Arteria de la retina",{c:0xe8a6a6});tw("Fóvea",{op:1,c:0xc4141e,em:0x3a0004});tw("Mácula",{op:.35})},
+ k:["Retina blanca y edematosa","Mancha rojo cereza en la fóvea","Arterias finas, flujo segmentado","Pérdida súbita e indolora"],p:"Pedir VSG/PCR (descartar ACG), ECG y Doppler de vasos del cuello. Masaje ocular y paracentesis; mal pronóstico."},
+{id:"ovc",g:"Retina y vasos",n:"Oclusión de la vena central",sid:"vasos",v:"fondo",f:1,on(){tw("Vena de la retina",{c:0x3a0618});
+  for(let k=0;k<46;k++){const a=rr()*6.28,r=1.2+rr()*8;spot(-1+Math.cos(a)*r,Math.sin(a)*r*.8,.22+rr()*.2,rr()>.3?0xa20e18:0x7a0610,.92,.35,a)}
+  for(let k=0;k<5;k++){const a=rr()*6.28,r=2+rr()*4;spot(-1+Math.cos(a)*r,Math.sin(a)*r,.4,0xfff8f0,.75)}},
+ k:["Hemorragias en llama en los 4 cuadrantes","Venas dilatadas y tortuosas","Exudados algodonosos, edema de papila","«Pizza de tomate y queso»"],p:"FR: HTA, glaucoma, hiperviscosidad. Complicaciones: edema macular (anti-VEGF) y neovasos (láser)."},
+{id:"rd",g:"Retina y vasos",n:"Retinopatía diabética proliferativa",sid:"vasos",v:"fondo",f:1,on(){
+  for(let k=0;k<30;k++){const a=rr()*6.28,r=1.5+rr()*7;spot(Math.cos(a)*r,Math.sin(a)*r,.07,0xc0121c,1)}
+  for(let k=0;k<12;k++){const a=rr()*6.28,r=2+rr()*6;spot(Math.cos(a)*r,Math.sin(a)*r,.18,0x8a0810,.95)}
+  for(let k=0;k<22;k++){const a=rr()*6.28,r=2.6+rr()*.8;spot(Math.cos(a)*r+.4,Math.sin(a)*r,.1+rr()*.06,0xf6d65a,1)}
+  for(let k=0;k<5;k++){const a=rr()*6.28,r=3+rr()*4;spot(Math.cos(a)*r,Math.sin(a)*r,.42,0xfffaf2,.78)}
+  let px=-3.6,py=1.1;const pts=[];for(let k=0;k<26;k++){px+=(rr()-.5)*.6;py+=.12+(rr()-.5)*.3;pts.push(onS(px,py,11.2))}tm(tube(pts,.05,80),{color:0xff3040,roughness:.3})},
+ k:["Microaneurismas (primera lesión)","Hemorragias en punto y exudados duros (en anillo)","Exudados algodonosos = isquemia","Neovasos en la papila → proliferativa"],p:"Control anual de fondo de ojo en el diabético. Fotocoagular desde no proliferativa severa; vitrectomía si hay hemovítreo o DR traccional."},
+{id:"dmre",g:"Retina y vasos",n:"DMRE (drusas y membrana neovascular)",sid:"macula",v:"fondo",f:1,on(){
+  for(let k=0;k<34;k++){const a=rr()*6.28,r=rr()*2.4;spot(Math.cos(a)*r,Math.sin(a)*r,.1+rr()*.18,0xf2d36a,1)}
+  spot(.6,-.4,.95,0x6a0a12,.92);spot(.5,-.3,.6,0x7f8a6e,.85,0,0,11.24)},
+ k:["Drusas amarillas en la mácula","Membrana neovascular gris-verdosa con hemorragia (húmeda)","Metamorfopsia (Amsler) y escotoma central"],p:"Seca 85–90% (antioxidantes + zinc); húmeda: anti-VEGF intravítreo. Primera causa de ceguera legal en >65 años."},
+{id:"dr",g:"Retina y vasos",n:"Desprendimiento de retina",sid:"retina",v:"dr",on(){
+  const t0=1.25,t1=2.45,p0=-1.5,p1=-.15;const g=new T3.SphereGeometry(1,40,24,p0,p1-p0,t0,t1-t0);const P=g.attributes.position,UV=g.attributes.uv;
+  for(let i=0;i<P.count;i++){const uu=UV.getX(i),vv=1-UV.getY(i);const b=Math.sin(Math.PI*uu)*Math.sin(Math.PI*vv);const r=11.42-2.2*b+.25*Math.sin(uu*18)*b;const v=new T3.Vector3().fromBufferAttribute(P,i).normalize().multiplyScalar(r);P.setXYZ(i,v.x,v.y,v.z)}
+  g.rotateX(Math.PI/2);g.computeVertexNormals();tm(g,{map:TX.fundus,color:0xcfc2bd,roughness:.4,clearcoat:.5});
+  const tt=1.55,pp=-.75,rr2=9.95;const pos=V(-rr2*Math.cos(pp)*Math.sin(tt),-rr2*Math.sin(pp)*Math.sin(tt),rr2*Math.cos(tt));const c=tm(new T3.CircleGeometry(.65,24,0,Math.PI*1.4),{color:0xb22a10,roughness:.5},pos.clone().multiplyScalar(.985));c.lookAt(0,0,0)},
+ k:["Retina gris, elevada y ondulada (bulosa)","Desgarro en herradura (regmatógeno)","Fotopsias + miodesopsias + «telón»","Reflejo rojo alterado en esa zona"],p:"Derivar urgente; peor pronóstico si la mácula está despegada. FR: alta miopía, pseudofaquia, trauma."},
+{id:"hipo",g:"Segmento anterior",n:"Uveítis anterior con hipopión",sid:"iris",v:"cornea",on(){tw("Limbo esclerocorneal",{c:0x7a1f5a,em:0x4a0a32});tw("Conjuntiva",{c:0xc8405a,op:.3});
+  tm(hipoShape(-4.3,6.0),{color:0xfaf2dc,roughness:.6},V(0,0,9.7));
+  for(let k=0;k<14;k++){const x=(rr()-.5)*3*(1-k/14),y=-1.5-k*.22;const p=V(x,y,5.6+Math.sqrt(6.86**2-x*x-y*y));const m=tm(new T3.CircleGeometry(.12+rr()*.08,12),{color:0xf3efe4,roughness:.5},p);m.lookAt(0,0,5.6)}},
+ k:["Inyección ciliar (anillo violáceo perilímbico)","Hipopión: nivel de pus en la cámara anterior","Precipitados queráticos en triángulo inferior (Arlt)","Dolor, fotofobia, baja de AV; pupila chica"],p:"Tto: corticoides tópicos + ciclopléjicos. HLA-B27/espondilitis: la causa endógena más frecuente de uveítis anterior aguda."},
+{id:"hipema",g:"Segmento anterior",n:"Hipema traumático",sid:"angulo",v:"cornea",on(){tm(hipoShape(-3.6,6.0),{color:0x8a0a14,roughness:.4,clearcoat:.5},V(0,0,9.7))},
+ k:["Sangre con nivel en la cámara anterior","Puede subir la PIO (bloqueo trabecular)","Riesgo de impregnación hemática de la córnea"],p:"Reposo con la cabeza elevada, corticoides y ciclopléjicos, controlar PIO. Ojo con resangrado al 3.º–5.º día."}
+];
+function patOn(id){const P=PATS.find(x=>x.id===id);if(!P)return;if(PAT.act)patOff();closeTip();
+ if(!$("#tCorte").checked){$("#tCorte").checked=true;setCut(true)}
+ ficha(P.sid);if(P.v)setTimeout(()=>{go(P.v);if(P.f&&$("#tCorte").checked){$("#tCorte").checked=false;setCut(false)}},30);
+ sd=11+id.length*97;P.on();PAT.act=id;
+ const c=$("#patcard");c.innerHTML=`<div class="pch">${ic("star")}<b>${esc(P.n)}</b><button data-pc="off" aria-label="Quitar patología">${ic("x")}</button></div><ul>${P.k.map(k=>`<li>${k}</li>`).join("")}</ul><div class="pl"><b>Para el final:</b> ${P.p}</div><div class="pcb"><button data-pc="off">${ic("undo")}Ojo sano</button><button data-pc="ficha">${ic("side")}Ver ficha</button></div>`;c.hidden=false;renderPats()}
+const patsEl=$("#pats");
+function renderPats(){if(patsEl.hidden)return;const G=[...new Set(PATS.map(p=>p.g))];
+ patsEl.innerHTML=`<div class="ph"><b>Patologías sobre el modelo</b><button data-pt="off"${PAT.act?"":" disabled"}>${ic("undo")}Ojo sano</button><button data-pt="close">${ic("x")}Cerrar</button></div><div class="pl2">${G.map(g=>`<div class="gh"><span>${g}</span></div>${PATS.filter(p=>p.g===g).map(p=>`<button class="patb${PAT.act===p.id?" on":""}" data-pt="${p.id}">${esc(p.n)}</button>`).join("")}`).join("")}</div><div class="note">Elegí una: el modelo se transforma, va al lugar y abre la ficha. Una a la vez.</div>`}
+patsEl.addEventListener("click",ev=>{const b=ev.target.closest("[data-pt]");if(!b)return;const a=b.dataset.pt;if(a==="close")return togPats(false);if(a==="off")return patOff();patOn(a)});
+$("#patcard").addEventListener("click",ev=>{const b=ev.target.closest("[data-pc]");if(!b)return;if(b.dataset.pc==="off")patOff();else{const P=PATS.find(x=>x.id===PAT.act);if(P){if(document.body.classList.contains("np"))$("#bPanel2").click();ficha(P.sid)}}});
+function togPats(on){patsEl.hidden=!on;if(on){togExam(false);toggleParts(false)}$("#bPat").classList.toggle("on",on);renderPats()}
+$("#bPat").onclick=()=>togPats(patsEl.hidden);
+
+/* =========================================================
+   MODO EXAMEN
+   ========================================================= */
+let exam=null;const exEl=$("#exam");
+const poolParts=()=>[...PARTS.values()].filter(P=>TIPS[P.label]&&P.objs.some(o=>o.isMesh&&!(o.material.transparent&&(o.userData.op0??o.material.opacity)<.12))).map(P=>P.label);
+const poolQ=()=>Object.entries(PQ).flatMap(([sid,L])=>E[sid]?L.map(([q,a])=>({q,a,sid})):[]);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let fallos=[];try{fallos=JSON.parse(localStorage.getItem("ojo-fallos")||"[]")}catch(e){}
+const saveF=()=>{try{localStorage.setItem("ojo-fallos",JSON.stringify(fallos.slice(-80)))}catch(e){}};
+function asegurar(l){if(!PARTS.get(l))return;hid.delete(l);const g=gOf(l);if(g&&!gOn[g]){gOn[g]=true;$(tg[g]).checked=true}apply()}
+function puntoDe(l){const P=PARTS.get(l);const m=P&&P.objs.find(o=>o.isMesh);if(!m)return null;m.updateMatrixWorld();const pos=m.geometry.attributes.position,v=new T3.Vector3();let best=null,bd=1e9;const cutOn=$("#tCorte").checked;
+ for(let j=0;j<pos.count;j+=Math.max(1,pos.count/60|0)){v.fromBufferAttribute(pos,j).applyMatrix4(m.matrixWorld);if(cutOn&&m.userData.clip&&(m.material.clippingPlanes||[]).some(pl=>pl.distanceToPoint(v)<0))continue;const d=v.distanceTo(cam.position);if(d<bd){bd=d;best=v.clone()}}return best}
+function exStart(modo){const parts=poolParts(),Q=poolQ();const qs=[];
+ for(let i=0;i<10;i++){const t=modo==="mix"?["senal","quees","preg"][i%3]:modo;
+  if(t==="preg"){let x;do{x=Q[Math.random()*Q.length|0]}while(qs.some(q=>q.q===x.q)&&Q.length>10);qs.push({tipo:"preg",...x})}
+  else{let l;do{l=parts[Math.random()*parts.length|0]}while(qs.some(q=>q.l===l));qs.push({tipo:t,l})}}
+ if(PAT.act)patOff();exam={modo,qs,i:0,ok:0,mal:[],q:null};closeTip();exNext()}
+function exHead(){return `<div class="exh">${ic("target")}<b>Examen</b><span>${exam.i+1}/${exam.qs.length} · ${ic("star","width:12px;height:12px")} ${exam.ok}</span><button data-ex="salir" aria-label="Salir del examen">${ic("x")}</button></div>`}
+function exNext(){if(!exam)return;if(exam.i>=exam.qs.length)return exFin();const q=exam.q=exam.qs[exam.i];q.done=false;marcar(null);
+ if(q.tipo==="senal"){asegurar(q.l);const sid=PARTS.get(q.l).sid;exEl.innerHTML=exHead()+`<p class="exq">Tocá en el modelo: <b>${esc(q.l)}</b></p><p class="exs">Pertenece a: ${esc(E[sid].n)}. Podés rotar y quitar capas con clic derecho (o manteniendo apretado).</p><div class="exb"><button data-ex="pista">${ic("eye")}Pista</button><button data-ex="saltar">No sé</button></div><div class="exf"></div>`}
+ else if(q.tipo==="quees"){asegurar(q.l);const P=PARTS.get(q.l);go(P.sid);
+  const others=shuf(poolParts().filter(l=>l!==q.l));const same=others.filter(l=>PARTS.get(l).sid===P.sid);const opts=shuf([q.l,...[...same,...others].filter((v,i,a)=>a.indexOf(v)===i).slice(0,3)]);q.opts=opts;
+  revelar([q.l],"la parte marcada",()=>{const p=puntoDe(q.l);if(p&&exam&&exam.q===q){marcar(p,"?");selL=q.l;paint()}});
+  exEl.innerHTML=exHead()+`<p class="exq">¿Qué parte está marcada con <b>?</b></p><div class="exo">${opts.map((o,k)=>`<button data-op="${k}">${esc(o)}</button>`).join("")}</div><div class="exf"></div>`}
+ else{exEl.innerHTML=exHead()+`<p class="exs">${ic("q")} Pregunta de examen · ${esc(E[q.sid].n)}</p><p class="exq">${esc(q.q)}</p><div class="exb"><button data-ex="ver">Ver respuesta</button></div><div class="exf"></div>`}
+ exEl.hidden=false}
+function exRes(ok,msg){const q=exam.q;if(q.done)return;q.done=true;if(ok)exam.ok++;else{exam.mal.push(q);fallos.push({t:q.tipo,l:q.l,q:q.q,a:q.a,sid:q.sid||(q.l&&PARTS.get(q.l).sid)});saveF()}
+ exEl.querySelector(".exf").innerHTML=`<div class="${ok?"exok":"exno"}">${ok?ic("star")+" ¡Bien!":ic("x")+" "+esc(msg)}</div><div class="exb"><button data-ex="next" class="pri">${exam.i+1<exam.qs.length?"Siguiente":"Ver resultado"} ›</button></div>`;
+ const hb=exEl.querySelector(".exh span");if(hb)hb.innerHTML=`${exam.i+1}/${exam.qs.length} · ${ic("star","width:12px;height:12px")} ${exam.ok}`}
+function exFin(){const n=exam.qs.length,ok=exam.ok;marcar(null);exam.q=null;
+ exEl.innerHTML=`<div class="exh">${ic("star")}<b>Resultado: ${ok}/${n}</b><button data-ex="salir" aria-label="Cerrar">${ic("x")}</button></div><p class="exs">${ok===n?"Perfecto.":ok>=7?"Muy bien. Repasá lo que falló:":"Repasá estas y volvé a intentar:"}</p>
+ ${exam.mal.length?`<div class="exl">${exam.mal.map(q=>`<button data-e="${q.sid||PARTS.get(q.l).sid}">${esc(q.l||q.q)}${q.a?` <small>${esc(q.a)}</small>`:""}</button>`).join("")}</div>`:""}
+ <div class="exb"><button data-ex="otra" class="pri">Otra ronda</button><button data-ex="modos">Cambiar modo</button></div>`}
+function exMenu(){exam=null;marcar(null);const nf=fallos.length;
+ exEl.innerHTML=`<div class="exh">${ic("target")}<b>Modo examen</b><button data-ex="salir" aria-label="Cerrar">${ic("x")}</button></div><p class="exs">10 preguntas por ronda. Lo que falles queda guardado.</p>
+ <div class="exm"><button data-m="senal"><b>Señalá la parte</b><small>Te digo el nombre, la tocás en el modelo</small></button><button data-m="quees"><b>¿Qué parte es?</b><small>Marco una parte, elegís el nombre</small></button><button data-m="preg"><b>Preguntas de examen</b><small>Kahoot y choice del «Resumen de Oftalmo»</small></button><button data-m="mix"><b>Mezcla</b><small>Las tres cosas alternadas</small></button></div>
+ ${nf?`<p class="exs">${nf} fallo${nf>1?"s":""} guardado${nf>1?"s":""}. <button class="lnk" data-ex="borrar">Borrar historial</button></p>`:""}`;exEl.hidden=false}
+function togExam(on){if(on){togPats(false);toggleParts(false);if(PAT.act)patOff();exMenu()}else{exam=null;exEl.hidden=true;marcar(null)}$("#bExam").classList.toggle("on",on)}
+$("#bExam").onclick=()=>togExam(exEl.hidden);
+exEl.addEventListener("click",ev=>{const m=ev.target.closest("[data-m]");if(m)return exStart(m.dataset.m);
+ const o=ev.target.closest("[data-op]");if(o&&exam&&exam.q&&!exam.q.done){const q=exam.q,el=q.opts[+o.dataset.op],ok=el===q.l;exEl.querySelectorAll("[data-op]").forEach(b=>{const v=q.opts[+b.dataset.op];b.classList.toggle("bien",v===q.l);if(b===o&&!ok)b.classList.add("malo");b.disabled=true});if(mkP)marcar(mkP,q.l);exRes(ok,`Era: ${q.l}`);return}
+ const b=ev.target.closest("[data-ex]");if(!b)return;const a=b.dataset.ex;
+ if(a==="salir")togExam(false);else if(a==="next"){exam.i++;exNext()}else if(a==="saltar"){const l=exam.q.l;exRes(false,`Era: ${l}`);const p=puntoDe(l);if(p)marcar(p,l)}
+ else if(a==="pista"){const P=PARTS.get(exam.q.l);go(P.sid);revelar([exam.q.l],"la parte")}
+ else if(a==="ver"){const q=exam.q;exEl.querySelector(".exb").innerHTML=`<div class="exans">${esc(q.a)}</div><button data-ex="sabia" class="pri">La sabía</button><button data-ex="nosabia">No la sabía</button>`}
+ else if(a==="sabia")exRes(true);else if(a==="nosabia")exRes(false,"Anotada para repasar");
+ else if(a==="otra")exStart(exam.modo);else if(a==="modos")exMenu();else if(a==="borrar"){fallos=[];saveF();exMenu()}});
+function examClick(h){const q=exam.q;if(q.done)return;const top=h.slice(0,2).map(x=>x.object.userData.label);
+ if(top.includes(q.l)){const x=h.find(x=>x.object.userData.label===q.l);marcar(x.point,q.l);exRes(true)}
+ else{const tocado=h.length?h[0].object.userData.label:"nada";const p=puntoDe(q.l);if(p)marcar(p,q.l);exRes(false,`Tocaste ${tocado}. Te marco la correcta.`)}}
+
+/* =========================================================
+   CELULAR: mantener apretado para quitar
+   ========================================================= */
+let lpT=null,lpFired=false,lastTouch=0,touches=0;
+renderer.domElement.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="touch")return;touches++;lastTouch=performance.now();clearTimeout(lpT);lpFired=false;if(touches>1)return;
+ const x0=ev.clientX,y0=ev.clientY;lpT=setTimeout(()=>{if(touches!==1)return;const h=hits({clientX:x0,clientY:y0});if(!h.length)return;lpFired=true;const l=h[0].object.userData.label;
+  if(exam&&exam.q&&exam.q.tipo==="quees"&&l===exam.q.l){avisar("No podés quitar la parte de la pregunta");return}
+  ocultar([l]);if(selL===l)marcar(null);if(pinned&&pinned.label===l)closeTip();navigator.vibrate&&navigator.vibrate(25)},550)});
+renderer.domElement.addEventListener("pointermove",ev=>{if(ev.pointerType==="touch"&&down&&Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>9)clearTimeout(lpT)});
+["pointerup","pointercancel"].forEach(t=>renderer.domElement.addEventListener(t,ev=>{if(ev.pointerType==="touch"){touches=Math.max(0,touches-1);clearTimeout(lpT)}}));
 /* recorrido */
 const step=d=>{let i=RECORRIDO.indexOf(sel);i=i<0?(d>0?0:RECORRIDO.length-1):(i+d+RECORRIDO.length)%RECORRIDO.length;ficha(RECORRIDO[i])};
 $("#tNext").onclick=()=>step(1);$("#tPrev").onclick=()=>step(-1);
@@ -825,7 +1027,7 @@ new ResizeObserver(size).observe(stage);size();
 if(cam.aspect<1)cam.position.sub(ctl.target).multiplyScalar(1.5).add(ctl.target);
 const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 renderer.setAnimationLoop(now=>{if(anim){const t=Math.min(1,(now-anim.t0)/800),e=ease(t);ctl.target.lerpVectors(anim.f0,anim.f1,e);cam.position.lerpVectors(anim.p0,anim.p1,e);if(t>=1)anim=null}ctl.update();
- if(!anim&&pend){const p=pend;pend=null;cam.updateMatrixWorld();hacerRevelar(p)}
+ if(!anim&&pend){const p=pend;pend=null;cam.updateMatrixWorld();hacerRevelar(p);p.cb&&p.cb()}
  if(mkP){const P=PARTS.get(selL);const vis0=P&&P.objs.some(o=>o.visible);const v=mkP.clone().project(cam);if(!vis0||v.z>1){mk.hidden=true}else{mk.hidden=false;mk.style.left=((v.x+1)/2*stage.clientWidth)+"px";mk.style.top=((1-v.y)/2*stage.clientHeight)+"px"}}
  renderer.render(scene,cam)});
 $("#load").remove();
